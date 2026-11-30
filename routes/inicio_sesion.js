@@ -3,10 +3,12 @@ const app=express();
 const router = express.Router();
 
 
-router.get('/rooMatch/login', (req, res) => {
+router.get('/login', (req, res) => {
   return res.send('Muestra el formulario de inicio de sesión')
 });
 
-router.post('/rooMatch/login', (req, res) => {
+router.post('/login', (req, res) => {
   return res.send('Envía el formulario con los datos para iniciar sesión')
 });
+
+export default router;

@@ -3,6 +3,8 @@ const app=express();
 const router = express.Router();
 
 
-router.get('/rooMatch',(req,res)=>{
+router.get('/home',(req,res)=>{
     return res.send("Inicio de la página web")
 });
+
+export default router;
