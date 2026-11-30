@@ -16,6 +16,7 @@ CREATE TABLE usuario  (
 CREATE TABLE perfil_companiero (
   id_perfil INT AUTO_INCREMENT PRIMARY KEY,
   id_usuario INT UNIQUE,
+  localidad VARCHAR(100) NOT NULL,
   ocupacion VARCHAR(100),
   fumador ENUM('si','no') NOT NULL,
   mascota ENUM('si','no') NOT NULL,
@@ -57,6 +58,7 @@ CREATE TABLE gasto_compartido (
   estado_pago ENUM('pendiente','pagado') NOT NULL,
   FOREIGN KEY (id_inmueble) REFERENCES inmueble(id_inmueble) ON DELETE CASCADE
 );
+
 
 CREATE TABLE gasto_usuario (
   id_gasto_usuario INT AUTO_INCREMENT PRIMARY KEY,
@@ -111,7 +113,6 @@ CREATE TABLE inmueble (
   estado_reserva ENUM('solicitada', 'confirmada', 'realizada', 'cancelada') NOT NULL,
   FOREIGN KEY (id_usuario) REFERENCES usuario(id_usuario) ON DELETE CASCADE,
   FOREIGN KEY (id_localizacion) REFERENCES localizacion(id_localizacion) ON DELETE CASCADE
-
 );
 
 CREATE TABLE inmueble_categoria (
@@ -299,9 +300,9 @@ VALUES ('Pepe', 'González', 'Martínez', 'pepe@gmail.com','600123456', 20, 'mas
 
 /* Registrar perfil compañero */
 
-INSERT INTO perfil_companiero (id_usuario, ocupacion, fumador, mascota, horario, nivel_limpieza, frecuencia_limpieza, frecuencia_invitados, fiesta, uso_zonas_comunes,
+INSERT INTO perfil_companiero (id_usuario,localidad, ocupacion, fumador, mascota, horario, nivel_limpieza, frecuencia_limpieza, frecuencia_invitados, fiesta, uso_zonas_comunes,
 personalidad, gustos, nivel_privacidad, nivel_silencio, tipo_convivencia, descripcion)
-VALUES ( 1, 'Estudiante', 'no','no','mañana', 'alto','frecuentemente','ocasionalmente','rara vez','frecuentemente',
+VALUES ( 1, 'Madrid','Estudiante', 'no','no','mañana', 'alto','frecuentemente','ocasionalmente','rara vez','frecuentemente',
     'Soy una persona tranquila, responsable y organizada.', 'Me gusta escuchar música, ver películas y hacer deporte.','alto','alto',
     'equilibrada','Busco compañeros de piso respetuosos, limpios y responsables.');
 
