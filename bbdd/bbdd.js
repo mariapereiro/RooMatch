@@ -1,14 +1,4 @@
-const mysql = require('mysql');
-
-//Crear conexión
-const conexion = mysql.createPool({
-  connectionLimit: 10,
-  host: 'localhost',
-  user: 'root',
-  password: '',
-  database: 'nebrIdealista'
-})
-
+const conexion = require('./conexion');
 
 //CREAR TABLAS
 
@@ -212,8 +202,6 @@ const inmueble_foto = "CREATE TABLE inmueble_foto (" +
   "FOREIGN KEY (id_inmueble) REFERENCES inmueble(id_inmueble) ON DELETE CASCADE);"
 
 
-
-
 const me_gusta = "CREATE TABLE me_gusta (" +
   "id_megusta INT AUTO_INCREMENT PRIMARY KEY," +
   "fecha_megusta DATETIME DEFAULT CURRENT_TIMESTAMP," +
@@ -221,8 +209,6 @@ const me_gusta = "CREATE TABLE me_gusta (" +
   "id_inmueble INT NOT NULL," +
   "FOREIGN KEY (id_inmueble) REFERENCES inmueble(id_inmueble) ON DELETE CASCADE," +
   "FOREIGN KEY (id_usuario) REFERENCES usuario(id_usuario) ON DELETE CASCADE);"
-
-
 
 
 const mensaje = "CREATE TABLE mensaje (" +
@@ -267,7 +253,6 @@ const valoracion = "CREATE TABLE valoracion (" +
   "fecha DATETIME DEFAULT CURRENT_TIMESTAMP," +
   "FOREIGN KEY (id_evaluado) REFERENCES usuario(id_usuario) ON DELETE CASCADE," +
   "FOREIGN KEY (id_autor) REFERENCES usuario(id_usuario) ON DELETE CASCADE);"
-
 
 
 
@@ -373,10 +358,9 @@ conexion.getConnection(function (err, conex) {
             })
           })
         })
-
-
       })
-
     });
   });
 });
+
+

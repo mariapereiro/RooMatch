@@ -300,9 +300,9 @@ VALUES ('Pepe', 'González', 'Martínez', 'pepe@gmail.com','600123456', 20, 'mas
 
 /* Registrar perfil compañero */
 
-INSERT INTO perfil_companiero (id_usuario, ocupacion, fumador, mascota, horario, nivel_limpieza, frecuencia_limpieza, frecuencia_invitados, fiesta, uso_zonas_comunes,
+INSERT INTO perfil_companiero (id_usuario,localidad, ocupacion, fumador, mascota, horario, nivel_limpieza, frecuencia_limpieza, frecuencia_invitados, fiesta, uso_zonas_comunes,
 personalidad, gustos, nivel_privacidad, nivel_silencio, tipo_convivencia, descripcion)
-VALUES ( 1, 'Estudiante', 'no','no','mañana', 'alto','frecuentemente','ocasionalmente','rara vez','frecuentemente',
+VALUES ( 1, 'Madrid','Estudiante', 'no','no','mañana', 'alto','frecuentemente','ocasionalmente','rara vez','frecuentemente',
     'Soy una persona tranquila, responsable y organizada.', 'Me gusta escuchar música, ver películas y hacer deporte.','alto','alto',
     'equilibrada','Busco compañeros de piso respetuosos, limpios y responsables.');
 
