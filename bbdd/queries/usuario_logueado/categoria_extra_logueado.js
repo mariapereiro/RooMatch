@@ -2,4 +2,4 @@
 
 
 
-/* Eliminar nueva categoria*/
+/* Eliminar categoria*/

@@ -1,5 +1,4 @@
-const mysql = require('mysql');
-
+import mysql from 'mysql';
 
 //Crear conexión
 const conexion = mysql.createPool({
@@ -7,7 +6,8 @@ const conexion = mysql.createPool({
   host: 'localhost',
   user: 'root',
   password: '',
-  database: 'nebrIdealista'
+  database: 'roomatch'
 });
 
-module.exports = conexion;
+
+export default conexion;
