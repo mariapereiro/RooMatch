@@ -24,3 +24,4 @@ router.delete('/perfil/megusta/:idInmueble',(req,res)=>{
 })
 
 export default router;
+
