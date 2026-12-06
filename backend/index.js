@@ -25,6 +25,17 @@ app.use(express.static(PUBLICA));
 //Importar js de cada endpoint
 
 //HOME
+
+//Inicio sesión
+import inicio_sesion from './routes/inicio_sesion.js';
+app.use('/api/autenticacion', inicio_sesion);
+
+
+//Crear cuenta
+import crear_cuenta from './routes/crear_cuenta.js';
+app.use('/api/autenticacion', crear_cuenta);
+
+
 import home from './routes/home.js';
 app.use("/api", home);
 
@@ -80,19 +91,6 @@ app.use("/api/suscripciones", suscripcion);
 import incidencias from './routes/incidencias.js';
 app.use("/api/incidencias", incidencias);
 
-
-//Inicio sesión
-import inicio_sesion from './routes/inicio_sesion.js';
-app.use('/api/autenticacion', inicio_sesion);
-
-
-//Crear cuenta
-import crear_cuenta from './routes/crear_cuenta.js';
-app.use('/api/autenticacion', crear_cuenta);
-
-
-
-//puertos
 
 
 
