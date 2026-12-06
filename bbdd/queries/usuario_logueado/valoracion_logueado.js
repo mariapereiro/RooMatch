@@ -15,3 +15,6 @@
 
 
 /*Modificar una valoracion que hayas realizado*/
+
+
+/* Mirar que valoracion te hicieron */
