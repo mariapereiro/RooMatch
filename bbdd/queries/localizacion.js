@@ -1,1 +1,0 @@
-/* Insertar localidad que este unida con el inmueble*/
