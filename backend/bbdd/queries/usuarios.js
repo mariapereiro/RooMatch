@@ -1,5 +1,50 @@
 import conexion from '../conexion.js';
 
+//REGISTRARSE
+
+/*Añadir un usuario nuevo 
+INSERT INTO usuario (nombre, apellido1, apellido2, email, tipo_red_social, usuario_red_social, edad, genero, presupuesto_max, tipo_usuario)
+VALUES (?,?,?,?,?,?,?,?,?,?);*/
+
+async function insertarDatosUsuario(nombre, apellido1, apellido2, email, tipo_red_social, usuario_red_social, edad, genero, presupuesto_max, tipo_usuario, password) {
+  const insertarDatosUsuario = 'INSERT INTO usuario (nombre, apellido1, apellido2, email, tipo_red_social, usuario_red_social, edad, genero, presupuesto_max, tipo_usuario, password) VALUES (?,?,?,?,?,?,?,?,?,?,?);'
+
+  const [datos] = await conexion.query(insertarDatosUsuario, [nombre, apellido1, apellido2, email, tipo_red_social, usuario_red_social, edad, genero, presupuesto_max, tipo_usuario, password]);
+  
+  console.log("Usuario insertado con éxito");
+  console.log(datos);
+  
+  return datos;
+
+}
+
+
+
+/* Comprobar que el email exista */
+async function comprobarEmail (email) {
+  const comprobar = 'SELECT * FROM usuario WHERE email = ?';
+
+  const [datos] = await conexion.query(comprobar, [email]);
+
+  console.log(datos);
+  
+  return datos;
+}
+
+
+
+
+/* LOGIN: comprobar que el email y contraseña sean correctas */
+
+
+
+
+
+
+
+
+
+
 /* Buscar datos de un perfil especifico */
 
 async function buscarDatosPerfil(id_usuario) {
@@ -7,55 +52,11 @@ async function buscarDatosPerfil(id_usuario) {
 
   const [datos] = await conexion.query(consultaDatosUsuario, [id_usuario]);
 
+  console.log("Consulta realizada con éxito")
   console.log(datos);
+  
   return datos;
 }
-
-buscarDatosPerfil(1);
-
-
-
-
-/*Añadir un usuario nuevo 
-INSERT INTO usuario (nombre, apellido1, apellido2, email, tipo_red_social, usuario_red_social, edad, genero, presupuesto_max, tipo_usuario)
-VALUES (?,?,?,?,?,?,?,?,?,?);
-
-async function insertarDatosUsuario(nombre, apellido1, apellido2, email, tipo_red_social, usuario_red_social, edad, genero, presupuesto_max, tipo_usuario, password) {
-  const insertarDatos = 'INSERT INTO usuario (nombre, apellido1, apellido2, email, tipo_red_social, usuario_red_social, edad, genero, presupuesto_max, tipo_usuario, password) VALUES (?,?,?,?,?,?,?,?,?,?,?);'
-
-  conexion.query(insertarDatos, [nombre, apellido1, apellido2, email, tipo_red_social, usuario_red_social, edad, genero, presupuesto_max, tipo_usuario, password], function (error, datos) {
-    if (error) throw error;
-    else {
-      console.log("Usuario insertado con éxito");
-
-      console.log(datos);
-      return datos;
-      //Liberar / Cerrar la conexión
-      conexion.release();
-    }
-  })
-
-}
-
-
-
-/* Comprobar que el email exista 
-const comprobarEmail = (email) => {
-  const comprobar = 'SELECT * FROM usuario WHERE email = ?';
-
-  conexion.query(insertarDatos, [email], function (error, datos) {
-    if (error) throw error;
-    else {
-      console.log("El email éxiste");
-
-      console.log(datos);
-      return datos;
-      //Liberar / Cerrar la conexión
-      conexion.release();
-    }
-  })
-}
-
 
 
 /* Modificar datos del perfil
@@ -77,15 +78,13 @@ FROM valoracion v
 INNER JOIN usuario AS evaluado ON v.id_evaluado = evaluado.id_usuario
 INNER JOIN usuario AS autor ON v.id_autor = autor.id_usuario
 ORDER BY evaluado.id_usuario, v.fecha DESC;
-
 */
 
 
-
-
-
 export default {
-  buscarDatosPerfil
+  buscarDatosPerfil, 
+  insertarDatosUsuario,
+  comprobarEmail
 };
 
 
