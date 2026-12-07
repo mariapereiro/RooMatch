@@ -32,8 +32,8 @@ app.use('/api/autenticacion', inicio_sesion);
 
 
 //Crear cuenta
-import crear_cuenta from './routes/crear_cuenta.js';
-app.use('/api/autenticacion', crear_cuenta);
+import autenticacionRouter from './routes/autenticacion.routes.js';
+app.use('/api/autenticacion', autenticacionRouter);
 
 
 import home from './routes/home.js';

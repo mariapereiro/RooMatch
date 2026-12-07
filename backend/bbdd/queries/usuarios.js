@@ -2,32 +2,59 @@ import conexion from '../conexion.js';
 
 /* Buscar datos de un perfil especifico */
 
-const buscarDatosPerfil = (id_usuario) => {
+async function buscarDatosPerfil(id_usuario) {
   const consultaDatosUsuario = 'SELECT * FROM usuario WHERE id_usuario = ?';
 
-  conexion.getConnection(function (err, conex) {
-    //Convertimos id usuario en un array ya que mysql espera asi la ?
-    conex.query(consultaDatosUsuario, [id_usuario], function (error, datos) {
-      if (error) throw error;
-      else {
-        console.log("Consulta realizada con éxito");
-        console.log(datos);
-      }
-    
-      //Liberar / Cerrar la conexión
-    conex.release();
-    })
+  const [datos] = await conexion.query(consultaDatosUsuario, [id_usuario]);
 
-  })
+  console.log(datos);
+  return datos;
 }
 
 buscarDatosPerfil(1);
 
 
+
+
 /*Añadir un usuario nuevo 
-INSERT INTO usuario (nombre, apellido1, apellido2, email, tipo_red_social, usuario_red_social, edad, genero, presupuesto_max, tipo_usuario, activo)
-VALUES (?,?,?,?,?,?,?,?,?,?,?);
-*/
+INSERT INTO usuario (nombre, apellido1, apellido2, email, tipo_red_social, usuario_red_social, edad, genero, presupuesto_max, tipo_usuario)
+VALUES (?,?,?,?,?,?,?,?,?,?);
+
+async function insertarDatosUsuario(nombre, apellido1, apellido2, email, tipo_red_social, usuario_red_social, edad, genero, presupuesto_max, tipo_usuario, password) {
+  const insertarDatos = 'INSERT INTO usuario (nombre, apellido1, apellido2, email, tipo_red_social, usuario_red_social, edad, genero, presupuesto_max, tipo_usuario, password) VALUES (?,?,?,?,?,?,?,?,?,?,?);'
+
+  conexion.query(insertarDatos, [nombre, apellido1, apellido2, email, tipo_red_social, usuario_red_social, edad, genero, presupuesto_max, tipo_usuario, password], function (error, datos) {
+    if (error) throw error;
+    else {
+      console.log("Usuario insertado con éxito");
+
+      console.log(datos);
+      return datos;
+      //Liberar / Cerrar la conexión
+      conexion.release();
+    }
+  })
+
+}
+
+
+
+/* Comprobar que el email exista 
+const comprobarEmail = (email) => {
+  const comprobar = 'SELECT * FROM usuario WHERE email = ?';
+
+  conexion.query(insertarDatos, [email], function (error, datos) {
+    if (error) throw error;
+    else {
+      console.log("El email éxiste");
+
+      console.log(datos);
+      return datos;
+      //Liberar / Cerrar la conexión
+      conexion.release();
+    }
+  })
+}
 
 
 
@@ -57,6 +84,8 @@ ORDER BY evaluado.id_usuario, v.fecha DESC;
 
 
 
-export default buscarDatosPerfil;
+export default {
+  buscarDatosPerfil
+};
 
 

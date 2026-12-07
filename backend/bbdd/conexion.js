@@ -1,12 +1,12 @@
-import mysql from 'mysql';
+import mysql from 'mysql2/promise';
 
 //Crear conexión
 const conexion = mysql.createPool({
-  connectionLimit: 10,
   host: 'localhost',
   user: 'root',
   password: '',
-  database: 'roomatch'
+  database: 'roomatch',
+  connectionLimit: 10
 });
 
 
