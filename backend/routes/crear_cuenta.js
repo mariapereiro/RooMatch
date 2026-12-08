@@ -1,6 +1,6 @@
 import express from 'express';
 
-import {crear_cuenta} from '../controllers/autenticacion.controller.js'
+import {crear_cuenta} from '../controllers/crear_cuenta.controller.js'
 
 const router = express.Router();
 

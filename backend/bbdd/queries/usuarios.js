@@ -34,13 +34,16 @@ async function comprobarEmail (email) {
 
 
 
+
 /* LOGIN: comprobar que el email y contraseña sean correctas */
 
 
-
-
-
-
+async function comprobarPassword(email) {
+  const comprobar = 'SELECT password FROM usuario WHERE email=?';
+  const [datos] = await conexion.query(comprobar, [email]);
+  console.log(datos);
+  return datos[0];
+}
 
 
 
@@ -84,7 +87,8 @@ ORDER BY evaluado.id_usuario, v.fecha DESC;
 export default {
   buscarDatosPerfil, 
   insertarDatosUsuario,
-  comprobarEmail
+  comprobarEmail,
+  comprobarPassword
 };
 
 
