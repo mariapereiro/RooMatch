@@ -33,8 +33,18 @@ export async function inicio_sesion(req, res, next) {
       process.env.TOKEN_SECRET,
       { expiresIn: '7d' }
     );
-    res.header('auth-token', token).send(token);
-        
+         
+    //Guardar el token en una cookie para no estar inciando sesion todo el rato
+    res.cookie('token', token, {
+      httpOnly: true,
+      secure: false, 
+      maxAge: 7 * 24 * 60 * 60 * 1000 //7 dias 
+    })
+
+    return res.status(200).json({
+      mensaje: 'Inicio de sesión correcto'
+    });
+
   } catch (error) {
     return next(error);
   }
