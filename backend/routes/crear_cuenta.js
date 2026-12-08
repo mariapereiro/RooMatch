@@ -1,8 +1,9 @@
 import express from 'express';
 
+import {crear_cuenta} from '../controllers/autenticacion.controller.js'
+
 const router = express.Router();
 
-import crear_cuenta from '../controllers/autenticacion.controller'
 
 router.get('/crear-cuenta', (req, res) => {
   return res.json({

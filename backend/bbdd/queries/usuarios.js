@@ -6,10 +6,10 @@ import conexion from '../conexion.js';
 INSERT INTO usuario (nombre, apellido1, apellido2, email, tipo_red_social, usuario_red_social, edad, genero, presupuesto_max, tipo_usuario)
 VALUES (?,?,?,?,?,?,?,?,?,?);*/
 
-async function insertarDatosUsuario(nombre, apellido1, apellido2, email, tipo_red_social, usuario_red_social, edad, genero, presupuesto_max, tipo_usuario, password) {
-  const insertarDatosUsuario = 'INSERT INTO usuario (nombre, apellido1, apellido2, email, tipo_red_social, usuario_red_social, edad, genero, presupuesto_max, tipo_usuario, password) VALUES (?,?,?,?,?,?,?,?,?,?,?);'
+async function insertarDatosUsuario(nombre, apellido1, apellido2, email, password, tipo_usuario) {
+  const insertarDatosUsuario = 'INSERT INTO usuario (nombre, apellido1, apellido2, email, password, tipo_usuario) VALUES (?,?,?,?,?,?);'
 
-  const [datos] = await conexion.query(insertarDatosUsuario, [nombre, apellido1, apellido2, email, tipo_red_social, usuario_red_social, edad, genero, presupuesto_max, tipo_usuario, password]);
+  const [datos] = await conexion.query(insertarDatosUsuario, [nombre, apellido1, apellido2, email, password ,tipo_usuario]);
   
   console.log("Usuario insertado con éxito");
   console.log(datos);

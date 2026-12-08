@@ -1,7 +1,8 @@
 import mysql from 'mysql2/promise';
+import mysqlCallback from 'mysql2';
 
 //Crear conexión
-const conexion = mysql.createPool({
+export const conexion = mysql.createPool({
   host: 'localhost',
   user: 'root',
   password: '',
@@ -10,4 +11,18 @@ const conexion = mysql.createPool({
 });
 
 
-export default conexion;
+
+export const conexionCallback = mysqlCallback.createPool({
+  host: 'localhost',
+  user: 'root',
+  password: '',
+  database: 'roomatch',
+  connectionLimit: 10
+})
+
+export default {
+  conexion,
+  conexionCallback
+};
+
+
