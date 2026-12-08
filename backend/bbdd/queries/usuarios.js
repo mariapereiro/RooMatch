@@ -28,11 +28,8 @@ async function comprobarEmail (email) {
 
   console.log(datos);
   
-  return datos;
+  return datos[0];
 }
-
-
-
 
 
 /* LOGIN: comprobar que el email y contraseña sean correctas */

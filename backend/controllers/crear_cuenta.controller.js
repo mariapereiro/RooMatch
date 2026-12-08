@@ -80,10 +80,6 @@ export async function crear_cuenta(req, res, next) {
 }
 
 
-
-
-
-
 export default {
   crear_cuenta
    
