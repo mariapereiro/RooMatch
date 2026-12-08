@@ -3,6 +3,7 @@ import usuario from '../bbdd/queries/usuarios.js';
 import jwt from 'jsonwebtoken';
 import bcrypt from 'bcryptjs';
 
+
 //LOGIN - hacer token
 
 export async function inicio_sesion(req, res, next) {
@@ -22,20 +23,24 @@ export async function inicio_sesion(req, res, next) {
     const passwordUsuario = await usuario.comprobarPassword(emailNormalizado);
     const validarPassword = await bcrypt.compare(password, passwordUsuario.password);
 
-    if(!validarPassword){
-      return res.status(400).json({mensaje: 'Contraseña incorrecta'});
+    if (!validarPassword) {
+      return res.status(400).json({ mensaje: 'Contraseña incorrecta' });
     }
 
-
-    const token =  
-
-
+    //Generar token
+    const token = jwt.sign(
+      { id_usuario: existeEmail.id_usuario },
+      process.env.TOKEN_SECRET,
+      { expiresIn: '7d' }
+    );
+    res.header('auth-token', token).send(token);
+        
   } catch (error) {
     return next(error);
   }
 }
 
-
+ 
 
 export default {
   inicio_sesion

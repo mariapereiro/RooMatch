@@ -27,12 +27,12 @@ app.use(express.static(PUBLICA));
 //HOME
 
 //Inicio sesión
-import inicio_sesion from './routes/inicio_sesion.controller.js';
+import inicio_sesion from './routes/inicio_sesion.js';
 app.use('/api/autenticacion', inicio_sesion);
 
 
 //Crear cuenta
-import crear_cuenta from './controllers/crear_cuenta.controller.js'
+import crear_cuenta from './routes/crear_cuenta.js'
 app.use('/api/autenticacion', crear_cuenta);
 
 
