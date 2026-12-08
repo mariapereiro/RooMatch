@@ -1,6 +1,9 @@
 import express from 'express';
 
+import {crear_cuenta} from '../controllers/crear_cuenta.controller.js'
+
 const router = express.Router();
+
 
 router.get('/crear-cuenta', (req, res) => {
   return res.json({
@@ -9,10 +12,6 @@ router.get('/crear-cuenta', (req, res) => {
 });
 
 
-router.post('/crear-cuenta', (req, res) => {
-  return res.json({
-    mensaje: 'Registrar nuevo usuario en MySQL'
-  });
-});
+router.post('/crear-cuenta', crear_cuenta);
 
 export default router;
