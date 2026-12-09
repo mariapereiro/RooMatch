@@ -10,8 +10,14 @@ export async function inicio_sesion(req, res, next) {
   try {
     const { email, password } = req.body;
 
-    const emailNormalizado = email.trim().toLowerCase();
+    //Comprobar campos obligatorios
 
+    if (!email || !password) {
+      return res.status(400).json({ mensaje: 'Todos los campos obligatorios deben estar rellenos' });
+    }
+
+
+    const emailNormalizado = email.trim().toLowerCase();
     const existeEmail = await usuario.comprobarEmail(emailNormalizado);
 
     //Verificamos que existe el email
@@ -29,7 +35,10 @@ export async function inicio_sesion(req, res, next) {
 
     //Generar token
     const token = jwt.sign(
-      { id_usuario: existeEmail.id_usuario },
+      { 
+        id_usuario: existeEmail.id_usuario,
+        tipo_usuario: existeEmail.tipo_usuario
+      },
       process.env.TOKEN_SECRET,
       { expiresIn: '7d' }
     );
