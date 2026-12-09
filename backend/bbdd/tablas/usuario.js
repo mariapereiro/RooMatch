@@ -6,13 +6,8 @@ const usuario = "CREATE TABLE usuario (" +
   "apellido2 VARCHAR(200) NOT NULL," +
   "email VARCHAR(200) NOT NULL," +
   "password VARCHAR(255) NOT NULL,"+
-  "tipo_red_social ENUM('instagram','linkedin','facebook'),"+
-  "usuario_red_social VARCHAR(9)," +
-  "edad TINYINT NOT NULL," +
-  "genero ENUM('masculino', 'femenino')," +
-  "presupuesto_max DECIMAL(10,2)," +
   "tipo_usuario ENUM('comprador', 'vendedor', 'administrador') NOT NULL," +
-  "activo BOOLEAN DEFAULT TRUE)"+
-  "CONSTRAIN email_unico UNIQUE(email))";
+  "activo BOOLEAN DEFAULT TRUE,"+
+  "CONSTRAINT email_unico UNIQUE(email))";
 
 export default usuario;

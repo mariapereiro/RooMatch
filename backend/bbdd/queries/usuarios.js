@@ -6,10 +6,10 @@ import conexion from '../conexion.js';
 INSERT INTO usuario (nombre, apellido1, apellido2, email, tipo_red_social, usuario_red_social, edad, genero, presupuesto_max, tipo_usuario)
 VALUES (?,?,?,?,?,?,?,?,?,?);*/
 
-async function insertarDatosUsuario(nombre, apellido1, apellido2, email, tipo_red_social, usuario_red_social, edad, genero, presupuesto_max, tipo_usuario, password) {
-  const insertarDatosUsuario = 'INSERT INTO usuario (nombre, apellido1, apellido2, email, tipo_red_social, usuario_red_social, edad, genero, presupuesto_max, tipo_usuario, password) VALUES (?,?,?,?,?,?,?,?,?,?,?);'
+async function insertarDatosUsuario(nombre, apellido1, apellido2, email, password, tipo_usuario) {
+  const insertarDatosUsuario = 'INSERT INTO usuario (nombre, apellido1, apellido2, email, password, tipo_usuario) VALUES (?,?,?,?,?,?);'
 
-  const [datos] = await conexion.query(insertarDatosUsuario, [nombre, apellido1, apellido2, email, tipo_red_social, usuario_red_social, edad, genero, presupuesto_max, tipo_usuario, password]);
+  const [datos] = await conexion.query(insertarDatosUsuario, [nombre, apellido1, apellido2, email, password ,tipo_usuario]);
   
   console.log("Usuario insertado con éxito");
   console.log(datos);
@@ -28,19 +28,19 @@ async function comprobarEmail (email) {
 
   console.log(datos);
   
-  return datos;
+  return datos[0];
 }
-
-
 
 
 /* LOGIN: comprobar que el email y contraseña sean correctas */
 
 
-
-
-
-
+async function comprobarPassword(email) {
+  const comprobar = 'SELECT password FROM usuario WHERE email=?';
+  const [datos] = await conexion.query(comprobar, [email]);
+  console.log(datos);
+  return datos[0];
+}
 
 
 
@@ -84,7 +84,8 @@ ORDER BY evaluado.id_usuario, v.fecha DESC;
 export default {
   buscarDatosPerfil, 
   insertarDatosUsuario,
-  comprobarEmail
+  comprobarEmail,
+  comprobarPassword
 };
 
 

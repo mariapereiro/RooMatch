@@ -1,4 +1,4 @@
-import conexion from './conexion.js';
+import {conexionCallback } from './conexion.js';
 
 import usuario from './tablas/usuario.js';
 import perfil_companiero from './tablas/perfil_companiero.js';
@@ -26,7 +26,7 @@ import incidencia_inmueble from './tablas/incidencia_inmueble.js';
 //import anuncio_habitacion from './tablas/anuncio_inmueble.js';
 
 
-conexion.getConnection(function (err, conex) {
+conexionCallback.getConnection(function (err, conex) {
   if (err) throw err;
 
   conex.query(usuario, function (error) {

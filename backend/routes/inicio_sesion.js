@@ -2,6 +2,7 @@ import express from 'express';
 
 const router = express.Router();
 
+import { inicio_sesion } from '../controllers/inicio_sesion.controller.js'
 
 router.get('/inicio-sesion', (req, res) => {
   return res.json({
@@ -9,10 +10,6 @@ router.get('/inicio-sesion', (req, res) => {
   })
 });
 
-router.post('/inicio-sesion', (req, res) => {
-  return res.json({
-    mensaje: 'Autenticar credenciales y imitar token de sesión'
-  })
-});
+router.post('/inicio-sesion', inicio_sesion);
 
 export default router;
