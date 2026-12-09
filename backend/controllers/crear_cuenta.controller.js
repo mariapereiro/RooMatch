@@ -27,14 +27,6 @@ export async function crear_cuenta(req, res, next) {
       return res.status(400).json({mensaje: 'El email necesita tener un formato válido con @'})
     }
 
-    //  Validar teléfono (9 dígitos) si se envía 
-    const telefonoNormalizado = String(telefono).trim();
-
-    //isNaN daria false ya que es númerio
-    if(telefono && (telefonoNormalizado.length !== 9 || isNaN(telefonoNormalizado))){
-      return res.status(400).json({mensaje:'El teléfono debe tener 9 dígitos'})
-    }
-
     // Validar edad mínimo 18 años si se envía 
     if(edad && (isNaN(edad) || Number(edad) < 18)){
       return res.status(400).json({mensaje:'Debes tener 18 años para poder registrarte'})
@@ -53,7 +45,7 @@ export async function crear_cuenta(req, res, next) {
     //Verificar que el email no esté ya registrado 
     const existeEmail = await usuario.comprobarEmail(emailNormalizado);
 
-    if (existeEmail && existeEmail.length > 0) {
+    if (existeEmail) {
       return res.status(400).json({ mensaje: 'El correo ya está en uso' });
     }
 
