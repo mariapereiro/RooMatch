@@ -1,19 +1,27 @@
 import express from 'express';
 
+import { modificar_perfil } from '../controllers/perfil.controller';
+import { eliminar_perfil } from '../controllers/perfil.controller';
+import { consultar_perfil } from '../controllers/perfil.controller';
+import verificarToken from '../midleware/verificaToken';
+
+
 const router = express.Router();
 
 
-router.get('',(req,res)=>{
-    return res.json({
-        mensaje: "Obtener datos del perfil del usuario autenticado"
-    });
-});
+router.get('', verificarToken, consultar_perfil);
 
-router.put('',(req,res)=>{
+router.put('', verificarToken, modificar_perfil);
+
+router.delete('',eliminar_perfil);
+
+router.get('/mensajes',(req,res)=>{
     return res.json({
-        mensaje: "Modificar datos personales y preferencias del perfil existente"
+        mensaje: "Mostrar mensajes"
     })
 })
+
+
 
 export default router;
 

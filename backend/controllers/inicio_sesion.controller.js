@@ -6,7 +6,7 @@ import bcrypt from 'bcryptjs';
 
 //LOGIN - hacer token
 
-export async function inicio_sesion(req, res, next) {
+async function inicio_sesion(req, res, next) {
   try {
     const { email, password } = req.body;
 

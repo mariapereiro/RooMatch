@@ -4,9 +4,9 @@ import bcrypt from 'bcryptjs';
 /*
   crear_cuenta
 */
-export async function crear_cuenta(req, res, next) {
+async function crear_cuenta(req, res, next) {
   try {
-    const {nombre,apellido1,apellido2,email, edad, tipo_usuario, password, confirmar_password
+    const {nombre,apellido1,apellido2,email, tipo_usuario, password, confirmar_password
     } = req.body;
 
     //Comprobar campos obligatorios comunes 
@@ -27,10 +27,6 @@ export async function crear_cuenta(req, res, next) {
       return res.status(400).json({mensaje: 'El email necesita tener un formato válido con @'})
     }
 
-    // Validar edad mínimo 18 años si se envía 
-    if(edad && (isNaN(edad) || Number(edad) < 18)){
-      return res.status(400).json({mensaje:'Debes tener 18 años para poder registrarte'})
-    }
 
     // Validar longitud de contraseña (mínimo 8 caracteres) 
     if (password.length < 8) {

@@ -2,7 +2,6 @@
 const perfil_companiero = "CREATE TABLE perfil_companiero (" +
   "id_perfil INT AUTO_INCREMENT PRIMARY KEY," +
   "id_usuario INT UNIQUE," +
-  "foto_perfil VARCHAR(255) DEFAULT NULL,"+
   "localidad VARCHAR(100) NOT NULL," +
   "ocupacion VARCHAR(100)," +
   "fumador ENUM('si','no') NOT NULL," +
