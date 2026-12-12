@@ -20,9 +20,6 @@ export const conexionCallback = mysqlCallback.createPool({
   connectionLimit: 10
 })
 
-export default {
-  conexion,
-  conexionCallback
-};
+export default conexion;
 
 

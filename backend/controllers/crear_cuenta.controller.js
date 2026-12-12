@@ -6,7 +6,7 @@ import bcrypt from 'bcryptjs';
 */
 export async function crear_cuenta(req, res, next) {
   try {
-    const {nombre,apellido1,apellido2,email,telefono, edad, tipo_usuario, password, confirmar_password
+    const {nombre,apellido1,apellido2,email, edad, tipo_usuario, password, confirmar_password
     } = req.body;
 
     //Comprobar campos obligatorios comunes 
@@ -53,7 +53,7 @@ export async function crear_cuenta(req, res, next) {
     const hashedPassword = await bcrypt.hash(password, 10);
 
     //Insertar en la Base de Datos ---
-    await usuario.insertarDatosUsuario(
+    const resultadoCrearCuenta= await usuario.insertarDatosUsuario(
       nombre,
       apellido1,
       apellido2,
@@ -63,7 +63,16 @@ export async function crear_cuenta(req, res, next) {
     );
 
     return res.status(201).json({
-      mensaje: 'Usuario registrado con éxito'
+      ok:true,
+      mensaje: 'Usuario registrado con éxito',
+      usuario:{
+        id_usuario: resultadoCrearCuenta.insertId,
+        nombre,
+        apellido1,
+        apellido2,
+        email: emailNormalizado,
+        tipo_usuario
+      }
     });
 
   } catch (error) {
@@ -74,5 +83,4 @@ export async function crear_cuenta(req, res, next) {
 
 export default {
   crear_cuenta
-   
 };
