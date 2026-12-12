@@ -162,6 +162,28 @@ async function modificar_perfil(req, res, next) {
 async function eliminar_perfil(req, res, next) {
   try {
     //Eliminar perfil
+    const id_usuario = req.usuario.id_usuario;
+
+    if(!id_usuario) {
+      return res.status(401).json({
+        ok: false,
+        mensaje: 'El usuario no está autorizado'
+      })
+    }
+
+    const eliminarUsuario = await borrarPerfilUsuario(id_usuario);
+
+    if(eliminarUsuario.affectedRows === 0){
+      return res.status(404).json({
+        ok: false, 
+        mensaje: 'El usuario no existe'
+      })
+    }
+
+    return res.status(200).json({
+      ok: true, 
+      mensaje: 'Perfil eliminado correctamente'
+    })
 
   } catch (error) {
     return next(error);

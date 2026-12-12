@@ -93,22 +93,20 @@ async function modificarDatosPerfil(id_usuario, foto_perfil,nombre, apellido1, a
 
 
 // Borrar usuario
+async function borrarPerfilUsuario(id_usuario) {
+  const borrarPerfil = 'DELETE FROM usuario WHERE id_usuario = ?';
+
+  const [datos] = await conexion.query(borrarPerfil, [id_usuario]);
+
+  console.log("Eliminar perfil realizada con éxito");
+  console.log(datos);
+
+  return datos;
+}
 
 
 
 
-
-/* Mirar que valoracion hicieron a cada usuario
-
-SELECT evaluado.id_usuario, evaluado.nombre AS usuario_evaluado,
-  evaluado.apellido1 AS apellido_evaluado, v.puntuacion,
-  v.comentario, v.fecha,
-  autor.nombre AS escrito_por, autor.apellido1 AS escrito_por_apellido
-FROM valoracion v
-INNER JOIN usuario AS evaluado ON v.id_evaluado = evaluado.id_usuario
-INNER JOIN usuario AS autor ON v.id_autor = autor.id_usuario
-ORDER BY evaluado.id_usuario, v.fecha DESC;
-*/
 
 
 export default {
@@ -117,7 +115,8 @@ export default {
   comprobarEmail,
   comprobarPassword,
   mostrarDatosPerfil,
-  modificarDatosPerfil
+  modificarDatosPerfil,
+  borrarPerfilUsuario
 };
 
 

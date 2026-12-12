@@ -13,7 +13,7 @@ router.get('', verificarToken, consultar_perfil);
 
 router.put('', verificarToken, modificar_perfil);
 
-router.delete('',eliminar_perfil);
+router.delete('',verificarToken, eliminar_perfil);
 
 router.get('/mensajes',(req,res)=>{
     return res.json({
