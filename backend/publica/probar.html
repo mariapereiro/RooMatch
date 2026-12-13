@@ -2,36 +2,72 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <title>Pruebas JSON - RooMatch</title>
+  <title>Panel de Pruebas API - RooMatch</title>
 </head>
-<body style="font-family: sans-serif; max-width: 600px; margin: 20px auto;">
-  <h2>1. Crear Cuenta (POST)</h2>
-  <form id="formRegistro">
-    <input name="nombre" placeholder="Nombre" value="Paco" required><br>
-    <input name="apellido1" placeholder="Apellido 1" value="García" required><br>
-    <input name="apellido2" placeholder="Apellido 2" value="López" required><br>
-    <input name="email" placeholder="Email" value="carla@roomatch.com" required><br>
-    <input name="password" type="password" value="Password123" required><br>
-    <input name="confirmar_password" type="password" value="Password123" required><br>
-    <select name="tipo_usuario">
-      <option value="comprador">comprador</option>
-      <option value="vendedor">vendedor</option>
-      <option value="administrador">administrador</option>
-    </select><br><br>
-    <button type="submit">Registrar y ver JSON</button>
-  </form>
+<body style="font-family: sans-serif; max-width: 750px; margin: 20px auto; line-height: 1.5;">
+  <h1>Pruebas Backend RooMatch (Salida JSON)</h1>
 
-  <hr>
+  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+    <!-- 1. CREAR CUENTA -->
+    <div style="border: 1px solid #ccc; padding: 15px; border-radius: 8px;">
+      <h3>1. Crear Cuenta (POST)</h3>
+      <form id="formRegistro">
+        <input name="nombre" placeholder="Nombre" value="Carla" required><br>
+        <input name="apellido1" placeholder="Apellido 1" value="García" required><br>
+        <input name="apellido2" placeholder="Apellido 2" value="López" required><br>
+        <input name="email" placeholder="Email" value="carla@roomatch.com" required><br>
+        <input name="password" type="password" value="Password123" required><br>
+        <input name="confirmar_password" type="password" value="Password123" required><br>
+        <select name="tipo_usuario">
+          <option value="comprador">comprador</option>
+          <option value="vendedor">vendedor</option>
+          <option value="administrador">administrador</option>
+        </select><br><br>
+        <button type="submit">Registrar</button>
+      </form>
+    </div>
 
-  <h2>2. Inicio de Sesión (POST)</h2>
-  <form id="formLogin">
-    <input name="email" placeholder="Email" value="carla@roomatch.com" required><br>
-    <input name="password" type="password" value="Password123" required><br><br>
-    <button type="submit">Iniciar sesión y ver JSON</button>
-  </form>
+    <!-- 2. INICIAR SESIÓN -->
+    <div style="border: 1px solid #ccc; padding: 15px; border-radius: 8px;">
+      <h3>2. Iniciar Sesión (POST)</h3>
+      <p style="font-size: 12px; color: #555;">Inicia sesión primero para guardar la cookie con el token.</p>
+      <form id="formLogin">
+        <input name="email" placeholder="Email" value="carla@roomatch.com" required><br>
+        <input name="password" type="password" value="Password123" required><br><br>
+        <button type="submit">Entrar</button>
+      </form>
+    </div>
+  </div>
 
-  <h3>Respuesta JSON del servidor:</h3>
-  <pre id="salida" style="background: #1e1e1e; color: #7ce38b; padding: 15px; border-radius: 6px;"></pre>
+  <hr style="margin: 25px 0;">
+
+  <!-- 3. PERFIL (GET, PUT, DELETE) -->
+  <div style="border: 1px solid #2e5a44; padding: 15px; border-radius: 8px; background: #f7faf8;">
+    <h3>3. Gestión de Perfil (Requiere haber iniciado sesión)</h3>
+    
+    <button id="btnVerPerfil" type="button" style="padding: 8px 12px; cursor: pointer;">
+      Consultar Mi Perfil (GET)
+    </button>
+    <button id="btnEliminarPerfil" type="button" style="padding: 8px 12px; background: #b91c1c; color: white; border: none; cursor: pointer; margin-left: 10px;">
+      Eliminar Mi Perfil (DELETE)
+    </button>
+
+    <h4>Modificar Perfil (PUT)</h4>
+    <form id="formModificarPerfil">
+      <input name="foto_perfil" placeholder="URL foto (opcional)" value="foto_carla.jpg"><br>
+      <input name="nombre" placeholder="Nuevo nombre" value="Carla Editada" required><br>
+      <input name="apellido1" placeholder="Nuevo apellido 1" value="García" required><br>
+      <input name="apellido2" placeholder="Nuevo apellido 2" value="Martín" required><br>
+      <input name="email" placeholder="Email" value="carla@roomatch.com" required><br>
+      <input name="password" type="password" placeholder="Contraseña actual" value="Password123" required><br>
+      <input name="passwordNew" type="password" placeholder="Contraseña nueva" value="NuevaPass456" required><br>
+      <input name="confirmar_password" type="password" placeholder="Confirmar nueva" value="NuevaPass456" required><br><br>
+      <button type="submit">Actualizar Perfil (PUT)</button>
+    </form>
+  </div>
+
+  <h3>Salida JSON del Backend:</h3>
+  <pre id="salida" style="background: #1e1e1e; color: #7ce38b; padding: 15px; border-radius: 6px; overflow-x: auto;">Esperando petición...</pre>
 
   <script src="probar.js"></script>
 </body>
