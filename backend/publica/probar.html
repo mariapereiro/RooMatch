@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Pruebas JSON - RooMatch</title>
+</head>
+<body style="font-family: sans-serif; max-width: 600px; margin: 20px auto;">
+  <h2>1. Crear Cuenta (POST)</h2>
+  <form id="formRegistro">
+    <input name="nombre" placeholder="Nombre" value="Carla" required><br>
+    <input name="apellido1" placeholder="Apellido 1" value="García" required><br>
+    <input name="apellido2" placeholder="Apellido 2" value="López" required><br>
+    <input name="email" placeholder="Email" value="carla@roomatch.com" required><br>
+    <input name="password" type="password" value="Password123" required><br>
+    <input name="confirmar_password" type="password" value="Password123" required><br>
+    <select name="tipo_usuario">
+      <option value="comprador">comprador</option>
+      <option value="vendedor">vendedor</option>
+      <option value="administrador">administrador</option>
+    </select><br><br>
+    <button type="submit">Registrar y ver JSON</button>
+  </form>
+
+  <hr>
+
+  <h2>2. Inicio de Sesión (POST)</h2>
+  <form id="formLogin">
+    <input name="email" placeholder="Email" value="carla@roomatch.com" required><br>
+    <input name="password" type="password" value="Password123" required><br><br>
+    <button type="submit">Iniciar sesión y ver JSON</button>
+  </form>
+
+  <h3>Respuesta JSON del servidor:</h3>
+  <pre id="salida" style="background: #1e1e1e; color: #7ce38b; padding: 15px; border-radius: 6px;"></pre>
+
+  <script src="probar.js"></script>
+</body>
+</html>

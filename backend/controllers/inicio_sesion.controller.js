@@ -6,7 +6,7 @@ import bcrypt from 'bcryptjs';
 
 //LOGIN - hacer token
 
-export async function inicio_sesion(req, res, next) {
+async function inicio_sesion(req, res, next) {
   try {
     const { email, password } = req.body;
 
@@ -51,8 +51,20 @@ export async function inicio_sesion(req, res, next) {
     })
 
     return res.status(200).json({
-      mensaje: 'Inicio de sesión correcto'
+      ok: true,
+      mensaje: 'Inicio de sesión correcto',
+      token, 
+      usuario: {
+        id_usuario: existeEmail.id_usuario,
+        nombre: existeEmail.nombre,
+        apellido1: existeEmail.apellido1,
+        apellido2: existeEmail.apellido2,
+        email: existeEmail.email,
+        tipo_usuario: existeEmail.tipo_usuario,
+        activo: existeEmail.activo
+      }
     });
+
 
   } catch (error) {
     return next(error);

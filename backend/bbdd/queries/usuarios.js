@@ -33,8 +33,6 @@ async function comprobarEmail (email) {
 
 
 /* LOGIN: comprobar que el email y contraseña sean correctas */
-
-
 async function comprobarPassword(email) {
   const comprobar = 'SELECT password FROM usuario WHERE email=?';
   const [datos] = await conexion.query(comprobar, [email]);
@@ -55,37 +53,70 @@ async function buscarDatosPerfil(id_usuario) {
   console.log("Consulta realizada con éxito")
   console.log(datos);
   
+  return datos[0];
+}
+
+
+//Mostrar datos del usuario
+async function mostrarDatosPerfil(id_usuario) {
+  const consultaDatosUsuario = 'SELECT foto_perfil, nombre, apellido1, apellido2, email FROM usuario WHERE id_usuario = ?';
+
+  const [datos] = await conexion.query(consultaDatosUsuario,[id_usuario]);
+
+  console.log("Consulta realizada con éxito");
+  console.log(datos);
+
+  return datos[0] || null;
+  
+}
+
+
+
+/* Modificar datos del perfil - Nombre
+//Pensar si se modifican varios campos a la vez
+
+UPDATE usuario SET nombre ='?'
+WHERE id_usuario = ?;
+*/
+
+async function modificarDatosPerfil(id_usuario, foto_perfil,nombre, apellido1, apellido2, email, password) {
+  const modificarDatosUsuario ='UPDATE usuario SET foto_perfil=?, nombre=?, apellido1=?, apellido2=?, email=?, password=? WHERE id_usuario =?';
+
+  const [datos] = await conexion.query(modificarDatosUsuario,[foto_perfil, nombre, apellido1, apellido2, email, password, id_usuario]);
+
+  console.log("Modificación del perfin realizada con éxito");
+  console.log(datos);
+
   return datos;
 }
 
 
-/* Modificar datos del perfil
-//Pensar si se modifican varios campos a la vez
 
-UPDATE usuario SET apellido1 ='?'
-WHERE id_usuario = 1;
-*/
+// Borrar usuario
+async function borrarPerfilUsuario(id_usuario) {
+  const borrarPerfil = 'DELETE FROM usuario WHERE id_usuario = ?';
+
+  const [datos] = await conexion.query(borrarPerfil, [id_usuario]);
+
+  console.log("Eliminar perfil realizada con éxito");
+  console.log(datos);
+
+  return datos;
+}
 
 
 
-/* Mirar que valoracion hicieron a cada usuario
 
-SELECT evaluado.id_usuario, evaluado.nombre AS usuario_evaluado,
-  evaluado.apellido1 AS apellido_evaluado, v.puntuacion,
-  v.comentario, v.fecha,
-  autor.nombre AS escrito_por, autor.apellido1 AS escrito_por_apellido
-FROM valoracion v
-INNER JOIN usuario AS evaluado ON v.id_evaluado = evaluado.id_usuario
-INNER JOIN usuario AS autor ON v.id_autor = autor.id_usuario
-ORDER BY evaluado.id_usuario, v.fecha DESC;
-*/
 
 
 export default {
   buscarDatosPerfil, 
   insertarDatosUsuario,
   comprobarEmail,
-  comprobarPassword
+  comprobarPassword,
+  mostrarDatosPerfil,
+  modificarDatosPerfil,
+  borrarPerfilUsuario
 };
 
 
