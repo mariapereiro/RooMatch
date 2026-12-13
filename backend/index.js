@@ -10,6 +10,10 @@ app.use(helmet());
 import dotentv from 'dotenv';
 dotentv.config();
 
+//hace que express lea las cookies cuando se realiza una peticion del usuario
+import cookieParser from 'cookie-parser';
+app.use(cookieParser());
+
 //Permite manejar JSON en las solicitudes
 app.use(express.json());
 
