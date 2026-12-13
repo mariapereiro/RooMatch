@@ -59,7 +59,7 @@ async function buscarDatosPerfil(id_usuario) {
 
 //Mostrar datos del usuario
 async function mostrarDatosPerfil(id_usuario) {
-  const consultaDatosUsuario = 'SELECT foto_perfil, nombre, apellido1, apellido2, email FROM usuario WHERE id_usuario = ?';
+  const consultaDatosUsuario = 'SELECT foto_perfil, nombre, apellido1, apellido2, email, password FROM usuario WHERE id_usuario = ?';
 
   const [datos] = await conexion.query(consultaDatosUsuario,[id_usuario]);
 
