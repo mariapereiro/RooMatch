@@ -39,7 +39,7 @@ async function inicio_sesion(req, res, next) {
         id_usuario: existeEmail.id_usuario,
         tipo_usuario: existeEmail.tipo_usuario
       },
-      process.env.TOKEN_SECRET,
+      "process.env.TOKEN_SECRET",
       { expiresIn: '7d' }
     );
          
