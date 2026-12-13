@@ -2,7 +2,7 @@
 const incidencia_inmueble = "CREATE TABLE incidencias_inmueble (" +
   "id_incidencia_inmueble  INT AUTO_INCREMENT PRIMARY KEY," +
   "tipo VARCHAR(100) NOT NULL," +
-  "estado ENUM('abierta', 'en revisiOn', 'resuelta') NOT NULL," +
+  "estado ENUM('abierta', 'en revision', 'resuelta') NOT NULL," +
   "fecha_resolucion DATE," +
   "respuesta TEXT," +
   "descripcion TEXT NOT NULL," +

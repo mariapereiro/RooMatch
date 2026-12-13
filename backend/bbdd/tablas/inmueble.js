@@ -3,7 +3,7 @@ const inmueble = "CREATE TABLE inmueble (" +
   "id_inmueble INT AUTO_INCREMENT PRIMARY KEY," +
   "num_habitaciones INT," +
   "num_banios INT," +
-  "tipoInmueble ENUM('piso','casa','residencia') NOT NULL," +
+  "tipoInmueble ENUM('piso', 'casa', 'residencia') NOT NULL," +
   "nombre VARCHAR(100) NOT NULL," +
   "planta VARCHAR(50), " +
   "superficie DECIMAL(10,2)," +
