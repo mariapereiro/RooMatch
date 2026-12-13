@@ -1,3 +1,6 @@
+import conexion from "../bbdd/conexion";
+
+
 /*
 
 // Validar edad mínimo 18 años si se envía 
