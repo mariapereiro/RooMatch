@@ -15,7 +15,7 @@ export async function crear_cuenta(req, res, next) {
     }
 
     // Validar tipo de usuario permitido 
-    const tiposPermitidos = ['comprador', 'vendedor', 'administrador'];
+    const tiposPermitidos = ['comprador', 'vendedor'];
     if (!tiposPermitidos.includes(tipo_usuario)) {
       return res.status(400).json({ mensaje: 'El tipo de usuario no es válido' });
     }

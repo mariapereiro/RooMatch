@@ -1,5 +1,5 @@
 // backend/controllers/valoraciones.controller.js
-import valoracion from '../bbdd/queries/usuario_logueado/valoracion.js';
+import valoracion from '../bbdd/queries/usuario_logueado/valoracion_logueado.js';
 
 const MAX_COMENTARIO = 500;
 

@@ -15,8 +15,8 @@ function estadoValido(estado) {
 export async function crearTarea(req, res) {
 
   try {
-    const { id_inmueble, id_usuario, nombre_tarea, descripcion, fecha_asignacion, fecha_limite } = req.body;
-
+    const { id_inmueble, nombre_tarea, descripcion, fecha_asignacion, fecha_limite } = req.body;
+    const id_usuario = req.usuario.id_usuario;
     if (!id_inmueble || !id_usuario) {
       return res.status(400).json({
         ok: false,

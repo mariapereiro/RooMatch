@@ -7,7 +7,7 @@ const origenes = ['valoracion', 'inmueble'];
 
 export async function crearIncidencia(req, res) {
   try {
-    const id_usuario = req.usuario.id; // autenticado por JWT
+    const id_usuario = req.usuario.id_usuario; // autenticado por JWT
     const { tipo, descripcion, id_valoracion, id_anuncio_inmueble } = req.body;
 
     // id_usuario (autenticado)
@@ -74,19 +74,19 @@ export async function crearIncidencia(req, res) {
 // GET /api/incidencias
 export async function consultarIncidencias(req, res) {
   try {
-    const id_usuario = req.usuario.id;
-    const rol = req.usuario.rol;
+    const id_usuario = req.usuario.id_usuario;
+    const tipo_usuario = req.usuario.tipo_usuario;
 
     // rol obligatorio ('administrador' ve todas; usuario normal solo las suyas)
-    if (!id_usuario || !rol) {
+    if (!id_usuario || !tipo_usuario) {
       return res.status(401).json({ 
         ok: false,
         mensaje: 'Usuario o rol no válido' 
       });
     }
 
-    const valoraciones = await incidencia.consultarIncidenciasValoracion(rol, id_usuario);
-    const inmuebles = await incidencia.consultarIncidenciasInmueble(rol, id_usuario);
+    const valoraciones = await incidencia.consultarIncidenciasValoracion(tipo_usuario, id_usuario);
+    const inmuebles = await incidencia.consultarIncidenciasInmueble(tipo_usuario, id_usuario);
 
     return res.status(200).json({ 
       ok: true,
@@ -104,7 +104,7 @@ export async function actualizarIncidencia(req, res) {
     const { origen, estado, respuesta } = req.body;
 
     // solo el administrador gestiona incidencias
-    if (req.usuario.rol !== 'administrador') {
+    if (req.usuario.tipo_usuario !== 'administrador') {
       return res.status(403).json({ 
         ok: false,
         mensaje: 'Solo el administrador puede gestionar incidencias' 
