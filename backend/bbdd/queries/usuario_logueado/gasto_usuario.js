@@ -1,1 +1,0 @@
-/*Mostrar gasto_compartio y gasto_usuario JOIN*/

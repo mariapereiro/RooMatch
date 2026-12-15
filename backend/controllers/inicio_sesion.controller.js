@@ -43,7 +43,7 @@ export async function inicio_sesion(req, res, next) {
       { expiresIn: '7d' }
     );
          
-    //Guardar el token en una cookie para no estar inciando sesion todo el rato
+    //Guardar el token en una cookie para no estar iniciando sesion todo el rato
     res.cookie('token', token, {
       httpOnly: true,
       secure: false, 

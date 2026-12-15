@@ -212,7 +212,7 @@ export async function eliminarIncidencia(req, res) {
     }
 
     return res.status(200).json({ 
-      ok: false,
+      ok: true,
       mensaje: 'Incidencia eliminada con éxito' 
     });
   } catch (error) {
