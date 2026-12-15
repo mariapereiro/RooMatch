@@ -65,6 +65,10 @@ import formulario from './routes/formulario.js';
 app.use("/api/perfil", formulario);
 
 
+//Mensaje
+import mensaje from './routes/mensaje.js';
+app.use("/api/mensajes", mensaje);
+
 
 //Repartir gastos y renta
 import gasto_renta from './routes/gastos_renta.js';

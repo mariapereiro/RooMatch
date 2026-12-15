@@ -367,7 +367,8 @@ export async function consultarReparto(req, res) {
 }
 
 export async function pagarCuotaUsuario(req, res) {
-  const { id_gasto_usuario, id_usuario } = req.body;
+ const { id_gasto_usuario } = req.body; 
+ const id_usuario = req.usuario.id_usuario;
 
   if (!id_gasto_usuario || !id_usuario) {
     return res.status(400).json({

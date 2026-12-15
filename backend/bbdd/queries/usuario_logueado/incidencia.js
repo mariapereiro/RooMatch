@@ -78,10 +78,4 @@ export default {
   actualizarIncidenciaInmueble,
   eliminarIncidenciaInmueble
 };
-/* INSERT una incidencia */
 
-
-/* Ver estado de incidencia*/
-
-
-/*Eliminar incidencia*/
