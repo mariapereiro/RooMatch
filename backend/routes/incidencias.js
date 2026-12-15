@@ -1,23 +1,20 @@
 import express from 'express';
+import {crearIncidencia, consultarIncidencias, actualizarIncidencia, eliminarIncidencia} from '../controllers/incidencias.controller.js';
+
+import verificaToken from '../midleware/verificaToken.js';
 
 const router = express.Router();
 
-router.get('', (req, res) => {
-  return res.json({
-    mensaje: 'Listar las incidencias reportadas por los usuarios'
-  })
-});
+// GET /api/incidencias
+router.get('/', verificaToken, consultarIncidencias);
 
-router.post('', (req, res) => {
-  return res.json({
-    mensaje: 'Crear y registrar una nueva incidencia'
-  })
-});
+// POST /api/incidencias
+router.post('/', verificaToken, crearIncidencia);
 
-router.delete('', (req, res) => {
-  return res.json({
-    mensaje: 'Eliminar una incidencia registrada'
-  })
-});
+// PUT /api/incidencias/:id
+router.put('/:id', verificaToken, actualizarIncidencia);
+
+// DELETE /api/incidencias/:id?origen=valoracion
+router.delete('/:id', verificaToken, eliminarIncidencia);
 
 export default router;
