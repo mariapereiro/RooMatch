@@ -72,7 +72,7 @@ WHERE id_usuario = ?;
 */
 
 async function modificarDatosPerfil(id_usuario, foto_perfil,nombre, apellido1, apellido2, email, tipo_usuario) {
-  const modificarDatosUsuario ='UPDATE usuario SET foto_perfil=?, nombre=?, apellido1=?, apellido2=?, email=? WHERE id_usuario =?';
+  const modificarDatosUsuario ='UPDATE usuario SET foto_perfil=?, nombre=?, apellido1=?, apellido2=?, email=?, tipo_usuario=? WHERE id_usuario =?';
 
   const [datos] = await conexion.query(modificarDatosUsuario,[foto_perfil, nombre, apellido1, apellido2, email, tipo_usuario, id_usuario]);
 

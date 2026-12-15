@@ -1,11 +1,210 @@
 import conexion from "../bbdd/conexion";
+import usuario from '../bbdd/queries/usuarios.js';
+import perfil from '../bbdd/queries/usuario_logueado/perfil_companiero.js';
 
 
-/*
 
-// Validar edad mínimo 18 años si se envía 
-    if(edad && (isNaN(edad) || Number(edad) < 18)){
-      return res.status(400).json({mensaje:'Debes tener 18 años para poder registrarte'})
+export async function mostrarPerfil(req, res, next) {
+  try {
+    const id_usuario = req.usuario.id_usuario;
+
+    if (!id_usuario) {
+      return res.status(401).json({
+        ok: false,
+        mensaje: 'El usuario no está autorizado'
+      })
     }
 
-*/
+    const activo = await perfil.comprobarUsuarioActivo(id_usuario);
+
+    if (!activo) {
+      return res.status(403).json({
+        ok: false,
+        mensaje: "El usuario no existe"
+      })
+    }
+
+    const datosPerfil = await perfil.mostrarPerfil(id_usuario);
+
+    if (!datosPerfil) {
+      return res.status(404).json({
+        ok: false,
+        mensaje: 'Todavía no tienes perfil de compañero de piso'
+      })
+    };
+
+    return res.status(200).json({
+      ok: true,
+      perfil: datosPerfil
+    });
+
+  } catch (error) {
+    return next(error);
+  }
+}
+
+
+export async function modificarPerfil(req, res, next) {
+  try {
+    const id_usuario = req.usuario.id_usuario;
+
+    if (!id_usuario) {
+      return res.status(401).json({
+        ok: false,
+        mensaje: 'El usuario no está autorizado'
+      })
+    }
+
+    const activo = await perfil.comprobarUsuarioActivo(id_usuario);
+
+    if (!activo) {
+      return res.status(403).json({
+        ok: false,
+        mensaje: "El usuario no existe"
+      })
+    }
+
+    //recibe datos form
+    const body = req.body;
+    //comprueba que sea string
+    const texto = {};
+    const campos = ['localidad', 'ocupacion', 'personalidad', 'gustos', 'descripcion_extra', 'usuario_red_social']
+
+    for (let i = 0; i < campos.length; i++) {
+      const campo = campos[i];
+
+      if (body.campo !== null && typeof body.campo !== 'string') {
+        return res.status(400).json({
+          ok: false,
+          mensaje: `El campo ${campo} debe ser texto(string)`
+        });
+      }
+
+      //si no pones nada null
+      texto[campo] = body[campo] ? body[campo].trim() : null;
+    }
+
+    if (!texto.localidad || texto.localidad.length > 100) {
+      return res.status(400).json({
+        ok: false,
+        mensaje: "La localidad es un campo obligatorio, máx 100 carácteres"
+      })
+    }
+
+    if (!texto.ocupacion || texto.ocupacion.length > 100) {
+      return res.status(400).json({
+        ok: false,
+        mensaje: "La ocupacion máx 100 carácteres"
+      })
+    }
+
+    if (!texto.usuario_red_social || texto.usuario_red_social.length > 30) {
+      return res.status(400).json({
+        ok: false,
+        mensaje: "El usuario de la red social máx 30 carácteres"
+      })
+    }
+
+    const edad = Number(body.edad);
+
+    if (!Number.isInteger(edad) || edad <= 18) {
+      return res.status(400).json({
+        ok: false,
+        mensaje: "La edad es obligatoria y debe ser mayor a 18"
+      })
+    }
+
+    let presupuesto_max = null;
+    if (body.presupuesto_max !== null && body.presupuesto_max !== '') {
+      presupuesto_max = Number(body.presupuesto_max);
+
+      //que no sea infinito
+      if (!Number.isFinite(presupuesto_max) || presupuesto_max < 0 || presupuesto_max > 99999999.99) {
+        return res.status(400).json({
+          ok: false,
+          mensaje: 'El presupuesto max no es válido'
+        })
+      }
+    }
+
+    const valores_enum = {
+      fumador: ['si', 'no'],
+      mascota: ['si', 'no'],
+      horario: ['mañana', 'tarde', 'noche', 'otro'],
+      nivel_limpieza: ['bajo', 'medio', 'alto', 'muy alto'],
+      frecuencia_limpieza: ['nunca', 'rara vez', 'ocasionalmente', 'frecuentemente', 'muy frecuente'],
+      frecuencia_invitados: ['nunca', 'rara vez', 'ocasionalmente', 'frecuentemente', 'muy frecuente'],
+      fiesta: ['nunca', 'rara vez', 'ocasionalmente', 'frecuentemente', 'muy frecuente'],
+      uso_zonas_comunes: ['nunca', 'rara vez', 'ocasionalmente', 'frecuentemente', 'muy frecuente'],
+      nivel_privacidad: ['muy bajo', 'bajo', 'medio', 'alto', 'muy alto'],
+      nivel_silencio: ['baja', 'media', 'alta', 'muy alta'],
+      tipo_convivencia: ['independiente', 'amistosa', 'equilibrada'],
+      tipo_red_social: ['instagram', 'linkedin', 'facebook'],
+      genero: ['masculino', 'femenino']
+    };
+
+    const campos_no_obligatorios = ['tipo_red_social', 'genero'];
+
+    //object: valores dentro del objeto
+    const campos_enum = Object.keys(valores_enum);
+    //guardar valores es objecto
+    const opciones = {};
+
+    for (let i = 0; i < campos_enum.length; i++) {
+      const campo = campos_enum[i];
+      const valor = body[campo];
+
+      if (campos_no_obligatorios(campo) && !valor) {
+        opciones[campo] = null
+      }
+
+      //opciones del enum que no valen
+      if (!valores_enum[campo].includes(valor)) {
+        return res.status(400).json({
+          ok: false,
+          mensaje: `Valor no válido en ${campo}`
+        })
+      }
+
+      //se guardan todas las respuestas del form en el object
+      opciones[campo] = valor;
+    }
+
+    //... - copia elementos de un object entero a otro object
+    //texto: datos form
+    // opciones: enums
+    const datosForm = { ...texto, ...opciones, edad, presupuesto_max };
+
+    const resultado = await perfil.modificarPerfil(id_usuario, datosForm.localidad, datosForm.ocupacion, datosForm.fumador, datosForm.mascota,
+      datosForm.horario, datosForm.nivel_limpieza, datosForm.frecuencia_limpieza, datosForm.frecuencia_invitados,
+      datosForm.fiesta, datosForm.uso_zonas_comunes, datosForm.personalidad, datosForm.gustos,
+      datosForm.nivel_privacidad, datosForm.nivel_silencio, datosForm.tipo_convivencia, datosForm.descripcion_extra,
+      datosForm.tipo_red_social, datosForm.usuario_red_social, datosForm.edad, datosForm.presupuesto_max,
+      datosForm.genero);
+
+
+    //no encontro fila que modificar o tiene mismo valor
+    if (resultado.affectedRows === 0) {
+      return res.status(404).json({
+        ok: false,
+        mensaje: 'No tienes perfil de compañero'
+      })
+    }
+
+    return res.status(200).json({
+      ok:true,
+      mensaje: 'Datos del perfil actualizado con éxito'
+    });
+
+
+
+
+  } catch (error) {
+    return next(error);
+  }
+}
+
+export default {
+  mostrarPerfil,
+  modificarPerfil
+}

@@ -203,7 +203,7 @@ export async function cambiar_password(req, res, next) {
       })
     }
 
-    if(password = passwordNew){
+    if(password === passwordNew){
       return res.status(400).json({
         ok: false,
         mensaje: 'Has puesto la misma contraseña que tenías antes'

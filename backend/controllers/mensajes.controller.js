@@ -19,7 +19,7 @@ export async function mostrarRecibidos(req, res, next) {
 
 export async function mostrarEnviados(req, res, next) {
   try {
-    const mensajes = await mensaje.mostrarEnviados(req.usuario.id_usuario);
+    const mensajes = await mensaje.mostrarEnviado(req.usuario.id_usuario);
 
     return res.status(200).json({
       ok: true,
