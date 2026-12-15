@@ -21,9 +21,8 @@ async function crearTarea(id_inmueble, id_usuario, nombre_tarea, descripcion, fe
 async function consultarTareas(id_inmueble, id_usuario = null, estado = null, fecha_limite = null) {
   const sql = `SELECT * FROM tarea_hogar WHERE id_inmueble = ? AND (? IS NULL OR id_usuario = ?) AND (? IS NULL OR estado = ?) AND (? IS NULL OR fecha_limite <= ?);`;
 
-  const params = [id_inmueble, id_usuario, id_usuario, estado, estado, fecha_limite, fecha_limite];
 
-  const [datos] = await conexion.query(sql, params);
+  const [datos] = await conexion.query(sql, [id_inmueble, id_usuario, id_usuario, estado, estado, fecha_limite, fecha_limite]);
 
   return datos;
 }
