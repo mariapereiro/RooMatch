@@ -50,8 +50,7 @@ export async function crearValoracion(req, res) {
 
     return res.status(201).json({ id_valoracion, mensaje: 'Valoración creada' });
   } catch (error) {
-    console.error(error);
-    return res.status(500).json({ error: 'Error del servidor' });
+    return next(error);
   }
 }
 
@@ -75,8 +74,7 @@ export async function consultarValoraciones(req, res) {
     const datos = await valoracion.consultarPorAutor(id_autor);
     return res.status(200).json(datos);
   } catch (error) {
-    console.error(error);
-    return res.status(500).json({ error: 'Error del servidor' });
+    return next(error);
   }
 }
 
@@ -100,8 +98,7 @@ export async function eliminarValoracion(req, res) {
 
     return res.status(200).json({ mensaje: 'Valoración eliminada' });
   } catch (error) {
-    console.error(error);
-    return res.status(500).json({ error: 'Error del servidor' });
+    return next(error);
   }
 }
 

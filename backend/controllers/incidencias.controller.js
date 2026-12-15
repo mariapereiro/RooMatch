@@ -12,46 +12,59 @@ export async function crearIncidencia(req, res) {
 
     // id_usuario (autenticado)
     if (!id_usuario) {
-      return res.status(401).json({ error: 'Usuario no autenticado' });
+      return res.status(401).json({
+        ok: false,
+        mensaje: 'Usuario no autenticado'
+      });
     }
 
     // tipo obligatorio y no vacío
     if (!tipo || typeof tipo !== 'string' || tipo.trim() === '') {
-      return res.status(400).json({ error: 'El tipo es obligatorio' });
+      return res.status(400).json({
+        ok: false,
+        mensaje: 'El tipo es obligatorio'
+      });
     }
 
     // descripcion obligatoria, no vacía y dentro de la longitud máxima
     if (!descripcion || typeof descripcion !== 'string' || descripcion.trim() === '') {
-      return res.status(400).json({ mensaje: 'La descripción es obligatoria' });
+      return res.status(400).json({
+        ok: false,
+        mensaje: 'La descripción es obligatoria'
+      });
     }
     if (descripcion.trim().length > MAX_DESCRIPCION) {
-      return res.status(400).json({ mensaje: `La descripción no puede superar ${MAX_DESCRIPCION} caracteres` });
+      return res.status(400).json({
+        ok: false,
+        mensaje: `La descripción no puede superar ${MAX_DESCRIPCION} caracteres`
+      });
     }
 
     // id_valoracion o id_anuncio_inmueble según corresponda (solo uno)
     if (!id_valoracion && !id_anuncio_inmueble) {
-      return res.status(400).json({ mensaje: 'Indica id_valoracion o id_anuncio_inmueble' });
+      return res.status(400).json({
+        ok: false,
+        mensaje: 'Indica id_valoracion o id_anuncio_inmueble'
+      });
     }
     if (id_valoracion && id_anuncio_inmueble) {
-      return res.status(400).json({ mensaje: 'Indica solo uno: id_valoracion o id_anuncio_inmueble' });
+      return res.status(400).json({
+        ok: false,
+        mensaje: 'Indica solo uno: id_valoracion o id_anuncio_inmueble'
+      });
     }
 
     let id_incidencia;
 
     if (id_valoracion) {
-      id_incidencia = await incidencia.crearIncidenciaValoracion(
-        tipo.trim(), descripcion.trim(), id_usuario, id_valoracion
-      );
+      id_incidencia = await incidencia.crearIncidenciaValoracion(tipo.trim(), descripcion.trim(), id_usuario, id_valoracion);
     } else {
-      id_incidencia = await incidencia.crearIncidenciaInmueble(
-        tipo.trim(), descripcion.trim(), id_usuario, id_anuncio_inmueble
-      );
+      id_incidencia = await incidencia.crearIncidenciaInmueble(tipo.trim(), descripcion.trim(), id_usuario, id_anuncio_inmueble);
     }
 
     return res.status(201).json({ id_incidencia, mensaje: 'Incidencia registrada' });
   } catch (error) {
-    console.error(error);
-    return res.status(500).json({ error: 'Error del servidor' });
+    return next(error);
   }
 }
 
@@ -71,8 +84,7 @@ export async function consultarIncidencias(req, res) {
 
     return res.status(200).json({ valoraciones, inmuebles });
   } catch (error) {
-    console.error(error);
-    return res.status(500).json({ error: 'Error del servidor' });
+    return next(error);
   }
 }
 
@@ -124,8 +136,7 @@ export async function actualizarIncidencia(req, res) {
 
     return res.status(200).json({ mensaje: 'Incidencia actualizada' });
   } catch (error) {
-    console.error(error);
-    return res.status(500).json({ error: 'Error del servidor' });
+    return next(error);
   }
 }
 
@@ -160,8 +171,7 @@ export async function eliminarIncidencia(req, res) {
 
     return res.status(200).json({ mensaje: 'Incidencia eliminada' });
   } catch (error) {
-    console.error(error);
-    return res.status(500).json({ error: 'Error del servidor' });
+    return next(error);
   }
 }
 
