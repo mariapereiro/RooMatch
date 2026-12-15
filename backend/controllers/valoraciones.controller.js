@@ -10,34 +10,51 @@ export async function crearValoracion(req, res) {
 
     // id_autor e id_evaluado obligatorios
     if (!id_autor || !id_evaluado) {
-      return res.status(400).json({ error: 'id_autor e id_evaluado son obligatorios' });
+      return res.status(400).json({ 
+        ok: false,
+        mensaje: 'id_autor e id_evaluado son obligatorios' 
+      });
     }
 
     // id_autor <> id_evaluado
     if (Number(id_autor) === Number(id_evaluado)) {
-      return res.status(400).json({ error: 'No puedes valorarte a ti mismo' });
+      return res.status(400).json({ 
+        ok: false,
+        mensaje: 'No puedes valorarte a ti mismo' 
+      });
     }
 
     // puntuacion entera entre 1 y 5
     if (!Number.isInteger(puntuacion) || puntuacion < 1 || puntuacion > 5) {
-      return res.status(400).json({ error: 'La puntuación debe ser un entero entre 1 y 5' });
+      return res.status(400).json({ 
+        ok: false,
+        mensaje: 'La puntuación debe ser un entero entre 1 y 5' 
+      });
     }
 
     // longitud máxima del comentario
     if (comentario && comentario.length > MAX_COMENTARIO) {
-      return res.status(400).json({ error: `El comentario no puede superar ${MAX_COMENTARIO} caracteres` });
+      return res.status(400).json({ 
+        ok: false,
+        mensaje: `El comentario no puede superar ${MAX_COMENTARIO} caracteres` 
+      });
     }
 
     // convivencia: ambos con contrato en el mismo inmueble
     const convivieron = await valoracion.comprobarConvivencia(id_autor, id_evaluado);
     if (convivieron === 0) {
-      return res.status(403).json({ error: 'Solo puedes valorar a quien haya compartido piso contigo' });
+      return res.status(403).json({ 
+        ok: false,
+        mensaje: 'Solo puedes valorar a quien haya compartido piso contigo' });
     }
 
     // sin valoración duplicada
     const duplicada = await valoracion.buscarValoracionDuplicada(id_autor, id_evaluado);
     if (duplicada) {
-      return res.status(409).json({ error: 'Ya has valorado a este usuario' });
+      return res.status(409).json({ 
+        ok: false,
+        mensaje: 'Ya has valorado a este usuario' 
+      });
     }
 
     // crear valoración
@@ -48,7 +65,11 @@ export async function crearValoracion(req, res) {
       comentario || null
     );
 
-    return res.status(201).json({ id_valoracion, mensaje: 'Valoración creada' });
+    return res.status(201).json({ 
+      ok: true,
+      id_valoracion, 
+      mensaje: 'Valoración creada' 
+    });
   } catch (error) {
     return next(error);
   }
@@ -61,7 +82,10 @@ export async function consultarValoraciones(req, res) {
 
     // id_evaluado o id_autor obligatorio
     if (!id_evaluado && !id_autor) {
-      return res.status(400).json({ error: 'Indica id_evaluado o id_autor' });
+      return res.status(400).json({ 
+        ok: false,
+        mensaje: 'Indica id_evaluado o id_autor' 
+      });
     }
 
     // valoraciones recibidas
@@ -73,6 +97,7 @@ export async function consultarValoraciones(req, res) {
     // valoraciones hechas
     const datos = await valoracion.consultarPorAutor(id_autor);
     return res.status(200).json(datos);
+    
   } catch (error) {
     return next(error);
   }
@@ -86,17 +111,26 @@ export async function eliminarValoracion(req, res) {
 
     // id_valoracion obligatorio
     if (!id_valoracion) {
-      return res.status(400).json({ error: 'id_valoracion es obligatorio' });
+      return res.status(400).json({ 
+        ok: false,
+        mensaje: 'id_valoracion es obligatorio' 
+      });
     }
 
     const filasEliminadas = await valoracion.eliminarValoracion(id_valoracion, id_autor);
 
     // no existe o no es tuya
     if (filasEliminadas === 0) {
-      return res.status(404).json({ error: 'Valoración no encontrada o no te pertenece' });
+      return res.status(404).json({ 
+        ok: false,
+        mensaje: 'Valoración no encontrada o no te pertenece' 
+      });
     }
 
-    return res.status(200).json({ mensaje: 'Valoración eliminada' });
+    return res.status(200).json({ 
+      ok: true,
+      mensaje: 'Valoración eliminada' 
+    });
   } catch (error) {
     return next(error);
   }

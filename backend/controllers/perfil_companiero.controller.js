@@ -145,7 +145,7 @@ export async function modificarPerfil(req, res, next) {
 
     const campos_no_obligatorios = ['tipo_red_social', 'genero'];
 
-    //object: valores dentro del objeto
+    //object: valores dentro del objeto (enums)
     const campos_enum = Object.keys(valores_enum);
     //guardar valores es objecto
     const opciones = {};
@@ -192,7 +192,7 @@ export async function modificarPerfil(req, res, next) {
     }
 
     return res.status(200).json({
-      ok:true,
+      ok: true,
       mensaje: 'Datos del perfil actualizado con éxito'
     });
 
@@ -203,6 +203,115 @@ export async function modificarPerfil(req, res, next) {
     return next(error);
   }
 }
+
+
+export async function buscarCompaneros(req, res, next) {
+  try {
+    const id_usuario = req.usuario.id_usuario;
+
+    if (!id_usuario) {
+      return res.status(401).json({
+        ok: false,
+        mensaje: 'El usuario no está autorizado'
+      })
+    }
+
+    const activo = await perfil.comprobarUsuarioActivo(id_usuario);
+
+    if (!activo) {
+      return res.status(403).json({
+        ok: false,
+        mensaje: "El usuario no existe"
+      })
+    }
+
+
+    //obtener filtro front
+    const body = req.body;
+    const filtro = {};
+
+    if (body.localidad !== null && typeof body.localidad !== 'string') {
+      filtro.localidad = body.localidad.trim();
+    } else {
+      filtro.localidad = null;
+    }
+
+    const valores_enum = {
+      fumador: ['si', 'no'],
+      mascota: ['si', 'no'],
+      horario: ['mañana', 'tarde', 'noche', 'otro'],
+      nivel_limpieza: ['bajo', 'medio', 'alto', 'muy alto'],
+      frecuencia_limpieza: ['nunca', 'rara vez', 'ocasionalmente', 'frecuentemente', 'muy frecuente'],
+      frecuencia_invitados: ['nunca', 'rara vez', 'ocasionalmente', 'frecuentemente', 'muy frecuente'],
+      fiesta: ['nunca', 'rara vez', 'ocasionalmente', 'frecuentemente', 'muy frecuente'],
+      uso_zonas_comunes: ['nunca', 'rara vez', 'ocasionalmente', 'frecuentemente', 'muy frecuente'],
+      nivel_privacidad: ['muy bajo', 'bajo', 'medio', 'alto', 'muy alto'],
+      nivel_silencio: ['baja', 'media', 'alta', 'muy alta'],
+      tipo_convivencia: ['independiente', 'amistosa', 'equilibrada'],
+      tipo_red_social: ['instagram', 'linkedin', 'facebook'],
+      genero: ['masculino', 'femenino']
+    };
+
+    //object: valores dentro del objeto (enums)
+    const campos_enum = Object.keys(valores_enum);
+    const opciones = {};
+
+    for (let i = 0; i < campos_enum.length; i++) {
+      const campo = campos_enum[i];
+      const valor = body[campo];
+
+      opciones[campo] = valor || null;
+
+      if (valor && !valores_enum[campo].includes(valor)) {
+        return res.status(400).json({
+          ok: false,
+          mensaje: `Valor no válido en ${campo}`
+        });
+      }
+    }
+
+
+    //Comprobar edad
+    const campo_edad = ['edad_min', 'edad_max'];
+
+    for (let i = 0; i < campo_edad.length; i++) {
+      const campo = campo_edad[i];
+
+      filtro[campo] = body[campo] ? Number(body[campo]) : null;
+
+      if (filtro[campo] !== null) {
+        if (!Number.isInteger(filtro[campo])) {
+          return res.status(400).json({
+            ok: false,
+            mensaje: `El campo ${campo} no es válido`
+          });
+        }
+
+        if (filtro[campo] <= 0) {
+          return res.status(400).json({
+            ok: false,
+            mensaje: `El campo ${campo} no es válido`
+          })
+        }
+      }
+    }
+
+    //comprobar edad min max
+    if (filtro.edad_min !== null && filtro.edad_max !== null && filtro.edad_min > filtro.edad_max) {
+      return res.status(400).json({
+        ok: false,
+        mensaje: `Las edad mínima no puede ser mayor a la máxima`
+      })
+    }
+
+
+
+  } catch (error) {
+    return next(error);
+  }
+
+}
+
 
 export default {
   mostrarPerfil,

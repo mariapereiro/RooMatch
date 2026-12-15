@@ -62,7 +62,10 @@ export async function crearIncidencia(req, res) {
       id_incidencia = await incidencia.crearIncidenciaInmueble(tipo.trim(), descripcion.trim(), id_usuario, id_anuncio_inmueble);
     }
 
-    return res.status(201).json({ id_incidencia, mensaje: 'Incidencia registrada' });
+    return res.status(201).json({ 
+      ok: true,
+      mensaje: 'Incidencia registrada' 
+    });
   } catch (error) {
     return next(error);
   }
@@ -76,13 +79,19 @@ export async function consultarIncidencias(req, res) {
 
     // rol obligatorio ('administrador' ve todas; usuario normal solo las suyas)
     if (!id_usuario || !rol) {
-      return res.status(401).json({ mensaje: 'Usuario o rol no válido' });
+      return res.status(401).json({ 
+        ok: false,
+        mensaje: 'Usuario o rol no válido' 
+      });
     }
 
     const valoraciones = await incidencia.consultarIncidenciasValoracion(rol, id_usuario);
     const inmuebles = await incidencia.consultarIncidenciasInmueble(rol, id_usuario);
 
-    return res.status(200).json({ valoraciones, inmuebles });
+    return res.status(200).json({ 
+      ok: true,
+      valoraciones, inmuebles 
+    });
   } catch (error) {
     return next(error);
   }
@@ -96,30 +105,48 @@ export async function actualizarIncidencia(req, res) {
 
     // solo el administrador gestiona incidencias
     if (req.usuario.rol !== 'administrador') {
-      return res.status(403).json({ mensaje: 'Solo el administrador puede gestionar incidencias' });
+      return res.status(403).json({ 
+        ok: false,
+        mensaje: 'Solo el administrador puede gestionar incidencias' 
+      });
     }
 
     // identificador obligatorio
     if (!id) {
-      return res.status(400).json({ mensaje: 'El id de la incidencia es obligatorio' });
+      return res.status(400).json({ 
+        ok: false,
+        mensaje: 'El id de la incidencia es obligatorio' 
+      });
     }
 
     // origen válido (decide la tabla)
     if (!origenes.includes(origen)) {
-      return res.status(400).json({ mensaje: "origen debe ser 'valoracion' o 'inmueble'" });
+      return res.status(400).json({ 
+        ok: false,
+        mensaje: "origen debe ser 'valoracion' o 'inmueble'" 
+      });
     }
 
     // estado válido del ENUM
     if (!estados_validos.includes(estado)) {
-      return res.status(400).json({ mensaje: `Estado no válido. Usa: ${estados_validos.join(', ')}` });
+      return res.status(400).json({ 
+        ok: false,
+        mensaje: `Estado no válido. Usa: ${estados_validos.join(', ')}` 
+      });
     }
 
     // respuesta obligatoria, no vacía y con longitud máxima
     if (!respuesta || typeof respuesta !== 'string' || respuesta.trim() === '') {
-      return res.status(400).json({ mensaje: 'La respuesta es obligatoria' });
+      return res.status(400).json({ 
+        ok: false,
+        mensaje: 'La respuesta es obligatoria' 
+      });
     }
     if (respuesta.trim().length > MAX_RESPUESTA) {
-      return res.status(400).json({ mensaje: `La respuesta no puede superar ${MAX_RESPUESTA} caracteres` });
+      return res.status(400).json({ 
+        ok: false,
+        mensaje: `La respuesta no puede superar ${MAX_RESPUESTA} caracteres` 
+      });
     }
 
     let filas;
@@ -131,10 +158,16 @@ export async function actualizarIncidencia(req, res) {
     }
 
     if (filas === 0) {
-      return res.status(404).json({ mensaje: 'Incidencia no encontrada' });
+      return res.status(404).json({ 
+        ok: false,
+        mensaje: 'Incidencia no encontrada' 
+      });
     }
 
-    return res.status(200).json({ mensaje: 'Incidencia actualizada' });
+    return res.status(200).json({ 
+      ok: true,
+      mensaje: 'Incidencia actualizada' 
+    });
   } catch (error) {
     return next(error);
   }
@@ -148,12 +181,18 @@ export async function eliminarIncidencia(req, res) {
 
     // identificador obligatorio
     if (!id) {
-      return res.status(400).json({ mensaje: 'El id de la incidencia es obligatorio' });
+      return res.status(400).json({ 
+        ok: false,
+        mensaje: 'El id de la incidencia es obligatorio' 
+      });
     }
 
     // origen válido (decide la tabla)
     if (!origenes.includes(origen)) {
-      return res.status(400).json({ mensaje: "origen debe ser 'valoracion' o 'inmueble'" });
+      return res.status(400).json({ 
+        ok: false,
+        mensaje: "origen debe ser 'valoracion' o 'inmueble'" 
+      });
     }
 
     let filas;
@@ -166,10 +205,16 @@ export async function eliminarIncidencia(req, res) {
     }
 
     if (filas === 0) {
-      return res.status(404).json({ mensaje: 'Incidencia no encontrada o no está resuelta' });
+      return res.status(404).json({ 
+        ok: false,
+        mensaje: 'Incidencia no encontrada o no está resuelta' 
+      });
     }
 
-    return res.status(200).json({ mensaje: 'Incidencia eliminada' });
+    return res.status(200).json({ 
+      ok: false,
+      mensaje: 'Incidencia eliminada con éxito' 
+    });
   } catch (error) {
     return next(error);
   }
