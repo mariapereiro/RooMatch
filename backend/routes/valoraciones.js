@@ -1,18 +1,13 @@
 import express from 'express';
+import { consultarValoraciones, crearValoracion, eliminarValoracion } from '../controllers/valoraciones.controller';
 
 const router = express.Router();
 
+//+ POST /api/valoraciones/inmuebles
+router.post('/inmuebles', crearValoracion)
 
-router.post('/inmuebles', (req, res) => {
-    return res.json({
-        mensaje: "Enviar y registrar una valoración sobre un inmueble"
-    })
-})
-
-router.post('/companeros', (req, res) => {
-    return res.json({
-        mensaje: "Enviar y registrar una valoración sobre un compañero de piso"
-    })
-})
+// + POST /api/valoraciones/companeros
+router.post('/companeros', consultarValoraciones)
+router.post('inmuebles', eliminarValoracion)
 
 export default router;
