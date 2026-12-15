@@ -115,7 +115,6 @@ async function borrarPerfilUsuario(id_usuario) {
 
   const [datos] = await conexion.query(borrarPerfil, [id_usuario]);
 
-
   return datos;
 }
 

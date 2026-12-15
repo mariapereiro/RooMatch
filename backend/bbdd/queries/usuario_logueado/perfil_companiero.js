@@ -91,27 +91,30 @@ async function buscarCompaneros(id_usuario, filtro) {
 
 
 /* INSERTAR perfil compañero */
+async function insertarPerfil(id_usuario, localidad, ocupacion, fumador, mascota, horario, nivel_limpieza, frecuencia_limpieza, frecuencia_invitados,
+  fiesta, uso_zonas_comunes, personalidad, gustos, nivel_privacidad, nivel_silencio, tipo_convivencia, descripcion_extra, tipo_red_social, usuario_red_social, edad,
+  presupuesto_max, genero) {
+  
+  const insertar = 'INSERT INTO perfil_companiero (id_usuario, localidad, ocupacion, fumador, mascota, horario, nivel_limpieza, frecuencia_limpieza, frecuencia_invitados,'+
+  'fiesta, uso_zonas_comunes, personalidad, gustos, nivel_privacidad, nivel_silencio, tipo_convivencia, descripcion_extra, tipo_red_social, usuario_red_social, edad, presupuesto_max, genero)';
 
+  const [datos] = await conexion.query(insertar, [id_usuario, localidad, ocupacion, fumador, mascota, horario, nivel_limpieza, frecuencia_limpieza, frecuencia_invitados,
+  fiesta, uso_zonas_comunes, personalidad, gustos, nivel_privacidad, nivel_silencio, tipo_convivencia, descripcion_extra, tipo_red_social, usuario_red_social, edad,
+  presupuesto_max, genero]);
 
-
-
+  return datos;
+}
 
 
 /*Eliminar perfil_compañero*/
 
+async function eliminarPerfil(id_usuario) {
+  const eliminar = 'DELETE FROM usuario WHERE id_usuario = ?';
 
+  const [datos] = await conexion.query(eliminar, [id_usuario]);
 
-
-
-
-
-
-
-
-
-
-
-
+  return datos;
+}
 
 
 
@@ -120,5 +123,8 @@ async function buscarCompaneros(id_usuario, filtro) {
 export default {
   comprobarUsuarioActivo,
   mostrarPerfil,
-  modificarPerfil
+  modificarPerfil,
+  buscarCompaneros,
+  insertarPerfil,
+  eliminarPerfil 
 }

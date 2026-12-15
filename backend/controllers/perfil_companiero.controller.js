@@ -43,6 +43,13 @@ export async function mostrarPerfil(req, res, next) {
   }
 }
 
+export async function crearPerfil(req, res, next) {
+  try {
+    
+  } catch (error) {
+    return next(error);
+  }
+}
 
 export async function modificarPerfil(req, res, next) {
   try {
@@ -296,7 +303,7 @@ export async function buscarCompaneros(req, res, next) {
       }
     }
 
-    //comprobar edad min max
+    //comprueba edad min max
     if (filtro.edad_min !== null && filtro.edad_max !== null && filtro.edad_min > filtro.edad_max) {
       return res.status(400).json({
         ok: false,
@@ -305,6 +312,42 @@ export async function buscarCompaneros(req, res, next) {
     }
 
 
+    //comprueba presupuesto
+    filtro.presupuesto_max = body.presupuesto_max ? Number(body.presupuesto_max) : null;
+
+    if (filtro.presupuesto_max !== null) {
+      return res.status(400).json({
+        ok: false,
+        mensaje: `El presupuesto máximo no es válido`
+      });
+    }
+
+    //que no sea infinito
+    if (!Number.isFinite(presupuesto_max) || presupuesto_max < 0 || presupuesto_max > 99999999.99) {
+      return res.status(400).json({
+        ok: false,
+        mensaje: 'El presupuesto max no es válido'
+      })
+    }
+
+    //nº max compa
+    filtro.limit = body.limit ? Number(body.limit) : 20;
+
+    if (!Number.isInteger(filtro.limit) || filtro.limit <= 0 || filtro.limit > 30) {
+      return res.status(400).json({
+        ok: false,
+        mensaje: 'El límite es entre 1 y 30'
+      })
+    }
+
+    const datos = { ...filtro, ...opciones };
+
+    const companieros = await perfil.buscarCompaneros(id_usuario, datos);
+
+    return res.status(200).json({
+      ok: true,
+      companieros
+    })
 
   } catch (error) {
     return next(error);
@@ -312,8 +355,14 @@ export async function buscarCompaneros(req, res, next) {
 
 }
 
+export async function eliminarPerfil(req, res, next) {
+  
+}
 
 export default {
   mostrarPerfil,
-  modificarPerfil
+  crearPerfil,
+  modificarPerfil,
+  buscarCompaneros,
+  eliminarPerfil
 }
