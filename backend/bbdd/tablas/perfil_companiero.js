@@ -18,7 +18,7 @@ const perfil_companiero = "CREATE TABLE perfil_companiero (" +
   "nivel_silencio ENUM('baja', 'media', 'alta', 'muy alta') NOT NULL," +
   "tipo_convivencia ENUM('independiente', 'amistosa', 'equilibrada') NOT NULL," +
   "descripcion_extra TEXT," +
-  "tipo_red_social ENUM('instagram','linkedin','facebook'),"+
+  "tipo_red_social ENUM('instagram', 'linkedin', 'facebook'),"+
   "usuario_red_social VARCHAR(9)," +
   "edad TINYINT NOT NULL," +
   "presupuesto_max DECIMAL(10,2)," +

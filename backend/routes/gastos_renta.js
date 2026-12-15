@@ -1,36 +1,18 @@
 import express from 'express';
+import {crearGasto, modificarGasto, eliminarGasto, consultarGastos, consultarReparto, pagarCuotaUsuario} from '../controllers/reparto_gastos.controller.js';
 
 const router = express.Router();
 
+router.get('/reparto', consultarReparto);
 
-router.get('/reparto', (req, res) => {
-    return res.json({
-        mensaje: "Obtener resumen y cálculo del reparto de gastos y renta del hogar"
-    })
-})
+router.get('/', consultarGastos);
 
-router.get('', (req, res) => {
-    return res.json({
-        mensaje: "Listar todos los gastos y pagos de renta registrados"
-    })
-})
+router.post('/', crearGasto);
 
-router.post('', (req, res) => {
-    return res.json({
-        mensaje: "Registrar un nuevo gasto compartido o recibido de renta"
-    })
-})
+router.put('/', modificarGasto);
 
-router.put('', (req, res) => {
-    return res.json({
-        mensaje: "Modificar un registro de gasto o renta que ya existe"
-    })
-})
+router.put('/pagar-cuota', pagarCuotaUsuario);
 
-router.delete('', (req, res) => {
-    return res.json({
-        mensaje: "Eliminar un registro de gasto o renta"
-    })
-})
+router.delete('/:id_gasto_compartido', eliminarGasto);
 
 export default router;

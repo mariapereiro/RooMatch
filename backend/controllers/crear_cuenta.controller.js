@@ -4,7 +4,7 @@ import bcrypt from 'bcryptjs';
 /*
   crear_cuenta
 */
-async function crear_cuenta(req, res, next) {
+export async function crear_cuenta(req, res, next) {
   try {
     const {nombre,apellido1,apellido2,email, tipo_usuario, password, confirmar_password
     } = req.body;

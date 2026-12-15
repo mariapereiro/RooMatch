@@ -1,7 +1,7 @@
 import usuario from '../bbdd/queries/usuarios.js';
 import bcrypt from 'bcryptjs';
 
-async function consultar_perfil(req, res, next) {
+export async function consultar_perfil(req, res, next) {
   try {
     //Verificar el token 
     const id_usuario = req.usuario.id_usuario;
@@ -15,7 +15,7 @@ async function consultar_perfil(req, res, next) {
 
     //Obtener datos del usuario (nombre, apellido, )
 
-    const datosPerfil = await mostrarDatosPerfil(id_usuario);
+    const datosPerfil = await usuario.mostrarDatosPerfil(id_usuario);
 
     if (!datosPerfil) {
       return res.status(404).json({
@@ -44,7 +44,7 @@ async function consultar_perfil(req, res, next) {
 
 
 //Modificar datos de la cuenta
-async function modificar_perfil(req, res, next) {
+export async function modificar_perfil(req, res, next) {
   try {
 
     //Comprobar que esten los campos rellenos
@@ -77,7 +77,7 @@ async function modificar_perfil(req, res, next) {
       return res.status(400).json({ mensaje: 'El email necesita tener un formato válido con @' })
     }
 
-    const usuarioActual = await mostrarDatosPerfil(id_usuario);
+    const usuarioActual = await usuario.mostrarDatosPerfil(id_usuario);
     if (!usuarioActual) {
       return res.status(404).json({
         ok: false,
@@ -129,7 +129,7 @@ async function modificar_perfil(req, res, next) {
       fotoPerfil = null;
     }
 
-    const modificarDatos = await modificarDatosPerfil(id_usuario, fotoPerfil, nombreSinEspacio, apellido1SinEspacio, apellido2SinEspacio, emailNormalizado, hashedPassword);
+    const modificarDatos = await usuario.modificarDatosPerfil(id_usuario, fotoPerfil, nombreSinEspacio, apellido1SinEspacio, apellido2SinEspacio, emailNormalizado, hashedPassword);
     
     //Comprueba que no hay ninguna fila con ese id_usuario para actualizar
     if (modificarDatos.affectedRows === 0) {
@@ -159,7 +159,7 @@ async function modificar_perfil(req, res, next) {
 }
 
 
-async function eliminar_perfil(req, res, next) {
+export async function eliminar_perfil(req, res, next) {
   try {
     //Eliminar perfil
     const id_usuario = req.usuario.id_usuario;
@@ -171,7 +171,7 @@ async function eliminar_perfil(req, res, next) {
       })
     }
 
-    const eliminarUsuario = await borrarPerfilUsuario(id_usuario);
+    const eliminarUsuario = await usuario.borrarPerfilUsuario(id_usuario);
 
     if(eliminarUsuario.affectedRows === 0){
       return res.status(404).json({
@@ -189,8 +189,6 @@ async function eliminar_perfil(req, res, next) {
     return next(error);
   }
 }
-
-
 
 
 export default {
