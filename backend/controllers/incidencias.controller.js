@@ -1,7 +1,7 @@
 import incidencia from '../bbdd/queries/usuario_logueado/incidencia.js';
 
-const MAX_DESCRIPCION = 500;
-const MAX_RESPUESTA = 500;
+const MAX_DESCRIPCION = 100;
+const MAX_RESPUESTA = 100;
 const estados_validos = ['abierta', 'en_proceso', 'resuelta']; // ajusta a tu ENUM real
 const origenes = ['valoracion', 'inmueble'];
 
