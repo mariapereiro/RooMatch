@@ -2,32 +2,29 @@ import express from 'express';
 
 const router = express.Router();
 
-import { mostrarPerfil } from '../controllers/perfil_companiero.controller';
+import { crearPerfil, mostrarPerfil } from '../controllers/perfil_companiero.controller';
 
 import { modificarPerfil } from '../controllers/perfil_companiero.controller';
+
+import { buscarCompaneros } from '../controllers/perfil_companiero.controller';
+
+import { crearPerfil } from '../controllers/perfil_companiero.controller';
+
+import { eliminarPerfil } from '../controllers/perfil_companiero.controller';
 
 import verificarToken from '../midleware/verificaToken.js';
 
 
 
-router.get('/formulario/companiero',verificarToken, mostrarPerfil)
+router.get('/formulario/companiero',verificarToken, mostrarPerfil);
 
-router.put('/formulario/companiero',verificarToken, modificarPerfil)
+router.put('/formulario/companiero',verificarToken, modificarPerfil);
 
-router.get('/formulario/anunciante',(req,res)=>{
-    return res.json({
-        mensaje: "Obtener datos del formulario de perfil anunciante "
-    })
-})
+router.post('/formulario/companiero', verificarToken, crearPerfil);
 
-router.get('/formulario/buscador',(req,res)=>{
-    return res.json({
-        mensaje: "Obtener datos del formulario de perfil buscador"
-    })
-})
+router.delete('/formulario/companiero', verificarToken, eliminarPerfil);
 
+router.post('/companiero/buscar', verificarToken, buscarCompaneros)
 
  
-
-
 export default router;
