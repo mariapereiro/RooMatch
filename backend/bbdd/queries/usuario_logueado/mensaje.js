@@ -1,4 +1,4 @@
-import conexion from "../../conexion";
+import conexion from "../../conexion.js";
 
 /* Consultar mensajes que has recibido */
 async function mostrarRecibidos(id_usuario) {

@@ -2,15 +2,15 @@ import express from 'express';
 
 const router = express.Router();
 
-import { crearPerfil, mostrarPerfil } from '../controllers/perfil_companiero.controller';
+import {  mostrarPerfil } from '../controllers/perfil_companiero.controller.js';
 
-import { modificarPerfil } from '../controllers/perfil_companiero.controller';
+import { modificarPerfil } from '../controllers/perfil_companiero.controller.js';
 
-import { buscarCompaneros } from '../controllers/perfil_companiero.controller';
+import { buscarCompaneros } from '../controllers/perfil_companiero.controller.js';
 
-import { crearPerfil } from '../controllers/perfil_companiero.controller';
+import { crearPerfil } from '../controllers/perfil_companiero.controller.js';
 
-import { eliminarPerfil } from '../controllers/perfil_companiero.controller';
+import { eliminarPerfil } from '../controllers/perfil_companiero.controller.js';
 
 import verificarToken from '../midleware/verificaToken.js';
 

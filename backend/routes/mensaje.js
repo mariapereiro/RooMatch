@@ -1,6 +1,6 @@
 import express from 'express';
 
-import verificarToken from '../midleware/verificaToken';
+import verificarToken from '../midleware/verificaToken.js';
 
 const router = express.Router();
 

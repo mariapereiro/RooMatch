@@ -1,4 +1,4 @@
-import conexion from "../../conexion";
+import conexion from "../../conexion.js";
 
 
 // Comprobar que el usuario existe y esta activo
