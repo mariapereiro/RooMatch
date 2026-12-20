@@ -133,6 +133,70 @@ export async function consultarTareas(req, res, next) {
       })
     }
 
+    const query = req.query;
+
+    const id_inmueble = Number(query.id_inmueble);
+
+    if (!Number.isInteger(id_inmueble) || id_inmueble <= 0) {
+      return res.status(400).json({
+        ok: false,
+        mensaje: 'El id del inmueble no es válido'
+      })
+    }
+
+    const usuarioCreaTarea = await tareaHogar.comprobarPertenencia(id_inmueble, id_usuario);
+
+    if (!usuarioCreaTarea) {
+      return res.status(400).json({
+        ok: false,
+        mensaje: 'No perteneces a este inmueble'
+      })
+    }
+
+    //filtros opcionales que no vienen null
+    let id_filtro = null;
+
+    if (query.id_usuario) {
+      id_filtro = Number(query.id_usuario);
+
+      if (!Number.isInteger(id_filtro) || id_filtro <= 0) {
+        return res.status(400).json({
+          ok: false,
+          mensaje: 'El id del usuario no es válido'
+        })
+      }
+    }
+
+    const estados_validos = ['pendiente', 'finalizada'];
+    const estado = query.estado || null;
+
+    if (estado && !estados_validos.includes(estado)) {
+      return res.status(400).json({
+        ok: false,
+        mensaje: 'El estado no es válido'
+      })
+    }
+
+
+    let fecha_limite = null;
+
+    if (query.fecha_limite) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(query.fecha_limite) || isNaN(Date.parse(query.fecha_limite))) {
+        return res.status(400).json({
+          ok: false,
+          mensaje: 'La fecha límite no es válida (AAAA-MM-DD)'
+        })
+      }
+
+      fecha_limite = query.fecha_limite;
+    }
+
+    const tareas = await tareaHogar.consultarTareas(id_inmueble, id_filtro, estado, fecha_limite);
+
+    return res.status(200).json({
+      ok: true,
+      tareas
+    })
 
   } catch (error) {
     return next(error);
