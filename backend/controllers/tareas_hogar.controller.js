@@ -332,7 +332,38 @@ export async function eliminarTarea(req, res, next) {
       })
     }
 
+    const id_tarea = Number(req.params.id_tarea);
+    const id_inmueble = Number(req.query.id_inmueble);
 
+    if (!Number.isInteger(id_tarea) || id_tarea <= 0 || !Number.isInteger(id_inmueble) || id_inmueble <= 0) {
+      return res.status(400).json({
+        ok: false,
+        mensaje: 'El id de la tarea y el del inmueble es obligatorio'
+      })
+    }
+
+    const pertenece = await tareaHogar.comprobarPertenencia(id_inmueble, id_usuario);
+
+    if (!pertenece) {
+      return res.status(403).json({
+        ok: false,
+        mensaje: 'No perteneces a este inmueble'
+      })
+    }
+
+    const resultado = await tareaHogar.eliminarTarea(id_tarea, id_inmueble);
+
+    if (resultado.affectedRows === 0) {
+      return res.status(404).json({
+        ok: false,
+        mensaje: 'La tarea no existe en este inmueble'
+      })
+    }
+
+    return res.status(200).json({
+      ok: true,
+      mensaje: 'Tarea eliminada con éxito'
+    })
 
   } catch (error) {
     return next(error);
