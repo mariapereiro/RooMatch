@@ -215,6 +215,105 @@ export async function actualizarTarea(req, res, next) {
       })
     }
 
+    const body = req.body;
+
+    const id_tarea = Number(body.id_tarea);
+    const id_inmueble = Number(body.id_inmueble);
+
+    if (!Number.isInteger(id_tarea) || id_tarea <= 0 || !Number.isInteger(id_inmueble) || id_inmueble <= 0) {
+      return res.status(400).json({
+        ok: false,
+        mensaje: 'El id de la tarea y el id del inmueble son obligatorios'
+      })
+    }
+
+    const id_asignado = Number(body.id_usuario);
+
+    if (!Number.isInteger(id_asignado) || id_asignado <= 0) {
+      return res.status(400).json({
+        ok: false,
+        mensaje: 'El id del usuario asignado no es válido'
+      })
+    }
+
+    const pertenece = await tareaHogar.comprobarPertenencia(id_inmueble, id_usuario);
+
+    if (!pertenece) {
+      return res.status(403).json({
+        ok: false,
+        mensaje: 'No pertenece a este inmueble'
+      })
+    }
+
+    if (id_asignado !== id_usuario) {
+      const asignadoPertenece = await tareaHogar.comprobarPertenencia(id_inmueble, id_asignado);
+
+      if (!asignadoPertenece) {
+        return res.status(400).json({
+          ok: false,
+          mensaje: 'El usuario asignado no pertenece a este inmueble'
+        })
+      }
+    }
+
+    const texto = {};
+    const campos = ['nombre_tarea', 'descripcion'];
+
+    for (let i = 0; i < campos.length; i++) {
+      const campo = campos[i];
+
+      if (typeof body[campo] !== 'string' || body[campo].trim() === '') {
+        return res.status(400).json({
+          ok: false,
+          mensaje: `El campo ${campo} es obligatorio y no puede estar vacío`
+        })
+      }
+
+      texto[campo] = body[campo].trim();
+    }
+
+    if (texto.nombre_tarea.length > 100) {
+      return res.status(400).json({
+        ok: false,
+        mensaje: 'El nombre de la tarea no puede superar los 100 carácteres'
+      })
+    }
+
+    const estados_validos = ['pendiente', 'finalizada'];
+
+    if (!estados_validos.includes(body.estado)) {
+      return res.status(400).json({
+        ok: false,
+        mensaje: 'El estado no es válido debe ser (pendiente o finalizada)'
+      })
+    }
+
+    let fecha_limite = null;
+
+    if (body.fecha_limite) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(body.fecha_limite) || isNaN(Date.parse(body.fecha_limite))) {
+        return res.status(400).json({
+          ok: false,
+          mensaje: 'La fecha límite no es válida debe ser (AAAA-MM-DD)'
+        })
+      }
+      fecha_limite = body.fecha_limite;
+    }
+
+    const resultado = await tareaHogar.actualizarTarea(id_tarea, id_inmueble, id_asignado, texto.nombre_tarea, texto.descripcion, fecha_limite, body.estado);
+
+    //si no existe la tarea en el inmueble saldra 0 filas
+    if (resultado.affectedRows === 0) {
+      return res.status(404).json({
+        ok: false,
+        mensaje: 'La tarea no existe en este inmueble'
+      })
+    }
+
+    return res.status(200).json({
+      ok: true,
+      mensaje: 'Tarea actualizada con éxito'
+    })
 
   } catch (error) {
     return next(error);
