@@ -1,12 +1,12 @@
 import incidencia from '../bbdd/queries/usuario_logueado/incidencia.js';
 
-const MAX_DESCRIPCION = 100;
-const MAX_RESPUESTA = 100;
-const estados_validos = ['abierta', 'en_proceso', 'resuelta']; // ajusta a tu ENUM real
-const origenes = ['valoracion', 'inmueble'];
+
 
 export async function crearIncidencia(req, res) {
   try {
+    const MAX_DESCRIPCION = 100;
+
+
     const id_usuario = req.usuario.id_usuario; // autenticado por JWT
     const { tipo, descripcion, id_valoracion, id_anuncio_inmueble } = req.body;
 
@@ -19,7 +19,7 @@ export async function crearIncidencia(req, res) {
     }
 
     // tipo obligatorio y no vacío
-    if (!tipo || typeof tipo !== 'string' || tipo.trim() === '') {
+    if (typeof tipo !== 'string' || tipo.trim() === '') {
       return res.status(400).json({
         ok: false,
         mensaje: 'El tipo es obligatorio'
@@ -27,12 +27,13 @@ export async function crearIncidencia(req, res) {
     }
 
     // descripcion obligatoria, no vacía y dentro de la longitud máxima
-    if (!descripcion || typeof descripcion !== 'string' || descripcion.trim() === '') {
+    if (typeof descripcion !== 'string' || descripcion.trim() === '') {
       return res.status(400).json({
         ok: false,
         mensaje: 'La descripción es obligatoria'
       });
     }
+
     if (descripcion.trim().length > MAX_DESCRIPCION) {
       return res.status(400).json({
         ok: false,
@@ -47,6 +48,7 @@ export async function crearIncidencia(req, res) {
         mensaje: 'Indica id_valoracion o id_anuncio_inmueble'
       });
     }
+
     if (id_valoracion && id_anuncio_inmueble) {
       return res.status(400).json({
         ok: false,
@@ -54,18 +56,27 @@ export async function crearIncidencia(req, res) {
       });
     }
 
-    let id_incidencia;
+    const id_origen = Number(id_valoracion || id_anuncio_inmueble);
 
-    if (id_valoracion) {
-      id_incidencia = await incidencia.crearIncidenciaValoracion(tipo.trim(), descripcion.trim(), id_usuario, id_valoracion);
-    } else {
-      id_incidencia = await incidencia.crearIncidenciaInmueble(tipo.trim(), descripcion.trim(), id_usuario, id_anuncio_inmueble);
+    if (!Number.isInteger(id_origen) || id_origen <= 0) {
+      return res.status(400).json({
+        ok: false,
+        mensaje: 'El id de la valoración o del inmueble no es válido'
+      })
     }
 
-    return res.status(201).json({ 
+
+    if (id_valoracion) {
+      await incidencia.crearIncidenciaValoracion(tipo.trim(), descripcion.trim(), id_usuario, id_origen);
+    } else {
+      await incidencia.crearIncidenciaInmueble(tipo.trim(), descripcion.trim(), id_usuario, id_origen);
+    }
+
+    return res.status(201).json({
       ok: true,
-      mensaje: 'Incidencia registrada' 
+      mensaje: 'Incidencia registrada'
     });
+
   } catch (error) {
     return next(error);
   }
@@ -79,18 +90,19 @@ export async function consultarIncidencias(req, res) {
 
     // rol obligatorio ('administrador' ve todas; usuario normal solo las suyas)
     if (!id_usuario || !tipo_usuario) {
-      return res.status(401).json({ 
+      return res.status(401).json({
         ok: false,
-        mensaje: 'Usuario o rol no válido' 
+        mensaje: 'Usuario o rol no válido'
       });
     }
 
     const valoraciones = await incidencia.consultarIncidenciasValoracion(tipo_usuario, id_usuario);
     const inmuebles = await incidencia.consultarIncidenciasInmueble(tipo_usuario, id_usuario);
 
-    return res.status(200).json({ 
+    return res.status(200).json({
       ok: true,
-      valoraciones, inmuebles 
+      valoraciones, 
+      inmuebles
     });
   } catch (error) {
     return next(error);
@@ -100,52 +112,59 @@ export async function consultarIncidencias(req, res) {
 // PUT /api/incidencias/:id   body: { origen, estado, respuesta }
 export async function actualizarIncidencia(req, res) {
   try {
-    const { id } = req.params;
+    const MAX_RESPUESTA = 100;
+    const estados_validos = ['abierta','en_proceso','resuelta'];
+    const origenes = ['valoracion','inmueble']
+
     const { origen, estado, respuesta } = req.body;
 
     // solo el administrador gestiona incidencias
     if (req.usuario.tipo_usuario !== 'administrador') {
-      return res.status(403).json({ 
+      return res.status(403).json({
         ok: false,
-        mensaje: 'Solo el administrador puede gestionar incidencias' 
+        mensaje: 'Solo el administrador puede gestionar incidencias'
       });
     }
 
+    const id = Number(req.params.id);
+
     // identificador obligatorio
-    if (!id) {
-      return res.status(400).json({ 
+    if (!Number.isInteger(id) || id <=0) {
+      return res.status(400).json({
         ok: false,
-        mensaje: 'El id de la incidencia es obligatorio' 
+        mensaje: 'El id de la incidencia no es válido'
       });
     }
 
     // origen válido (decide la tabla)
     if (!origenes.includes(origen)) {
-      return res.status(400).json({ 
+      return res.status(400).json({
         ok: false,
-        mensaje: "origen debe ser 'valoracion' o 'inmueble'" 
+        mensaje: "origen debe ser 'valoracion' o 'inmueble'"
       });
     }
 
     // estado válido del ENUM
     if (!estados_validos.includes(estado)) {
-      return res.status(400).json({ 
+      return res.status(400).json({
         ok: false,
-        mensaje: `Estado no válido. Usa: ${estados_validos.join(', ')}` 
+        mensaje: `Estado no válido. Usa: ${estados_validos.join(', ')}`
       });
     }
 
     // respuesta obligatoria, no vacía y con longitud máxima
-    if (!respuesta || typeof respuesta !== 'string' || respuesta.trim() === '') {
-      return res.status(400).json({ 
+    if (typeof respuesta !== 'string' || respuesta.trim() === '') {
+      return res.status(400).json({
         ok: false,
-        mensaje: 'La respuesta es obligatoria' 
+        mensaje: 'La respuesta es obligatoria'
       });
     }
+
+
     if (respuesta.trim().length > MAX_RESPUESTA) {
-      return res.status(400).json({ 
+      return res.status(400).json({
         ok: false,
-        mensaje: `La respuesta no puede superar ${MAX_RESPUESTA} caracteres` 
+        mensaje: `La respuesta no puede superar ${MAX_RESPUESTA} caracteres`
       });
     }
 
@@ -158,15 +177,15 @@ export async function actualizarIncidencia(req, res) {
     }
 
     if (filas === 0) {
-      return res.status(404).json({ 
+      return res.status(404).json({
         ok: false,
-        mensaje: 'Incidencia no encontrada' 
+        mensaje: 'Incidencia no encontrada'
       });
     }
 
-    return res.status(200).json({ 
+    return res.status(200).json({
       ok: true,
-      mensaje: 'Incidencia actualizada' 
+      mensaje: 'Incidencia actualizada'
     });
   } catch (error) {
     return next(error);
@@ -176,22 +195,33 @@ export async function actualizarIncidencia(req, res) {
 // DELETE /api/incidencias/:id?origen=valoracion
 export async function eliminarIncidencia(req, res) {
   try {
-    const { id } = req.params;
+
+    const origenes = ['valoracion','inmueble'];
+
     const { origen } = req.query;
 
-    // identificador obligatorio
-    if (!id) {
-      return res.status(400).json({ 
+    if(req.usuario.tipo_usuario !== 'administrador'){
+      return res.status(403).json({
         ok: false,
-        mensaje: 'El id de la incidencia es obligatorio' 
+        mensaje: 'Solo el administrador puede eliminar las incidencias'
+      })
+    }
+
+    const id = Number(req.params.id);
+
+    // identificador obligatorio
+    if (!Number.isInteger(id) || id <= 0) {
+      return res.status(400).json({
+        ok: false,
+        mensaje: 'El id de la incidencia no es válido'
       });
     }
 
     // origen válido (decide la tabla)
     if (!origenes.includes(origen)) {
-      return res.status(400).json({ 
+      return res.status(400).json({
         ok: false,
-        mensaje: "origen debe ser 'valoracion' o 'inmueble'" 
+        mensaje: "origen debe ser 'valoracion' o 'inmueble'"
       });
     }
 
@@ -205,15 +235,15 @@ export async function eliminarIncidencia(req, res) {
     }
 
     if (filas === 0) {
-      return res.status(404).json({ 
+      return res.status(404).json({
         ok: false,
-        mensaje: 'Incidencia no encontrada o no está resuelta' 
+        mensaje: 'Incidencia no encontrada o no está resuelta'
       });
     }
 
-    return res.status(200).json({ 
+    return res.status(200).json({
       ok: true,
-      mensaje: 'Incidencia eliminada con éxito' 
+      mensaje: 'Incidencia eliminada con éxito'
     });
   } catch (error) {
     return next(error);
