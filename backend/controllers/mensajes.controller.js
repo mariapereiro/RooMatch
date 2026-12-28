@@ -1,5 +1,4 @@
 import mensaje from "../bbdd/queries/usuario_logueado/mensaje.js";
-import mensaje from "../bbdd/queries/usuario_logueado/mensaje.js";
 import usuario from "../bbdd/queries/usuarios.js";
 
 export async function mostrarRecibidos(req, res, next) {
@@ -59,7 +58,7 @@ export async function mostrarMensajes(req, res, next) {
     }
 
     return res.status(200).json({
-      ok:true,
+      ok: true,
       mensajes
     })
 
@@ -79,9 +78,9 @@ export async function enviarMensaje(req, res, next) {
       })
     }
 
-    const { asunto, contenido, id_receptor, id_anuncio_inmueble} = req.body;
+    let { asunto, contenido, id_receptor, id_anuncio_inmueble} = req.body;
 
-    if(contenido === undefined || contenido === null || contenido.trim() === ''){
+    if(typeof contenido !== 'string' || contenido.trim() === ''){
       return res.status(401).json({
         ok: false,
         mensaje: 'El contenido no puede estar vacío'
@@ -89,21 +88,32 @@ export async function enviarMensaje(req, res, next) {
     }
 
     if(!id_receptor){
-      return res.status(401).json({
+      return res.status(400).json({
         ok: false,
         mensaje: 'No hay receptor, a quien enviar el mensaje'
       })
     }
 
+    if(!asunto){
+      asunto = null;
+    }else if(typeof asunto !== 'string'){
+      return res.status(400).json({
+        ok: false,
+        mensaje: 'El asunto no es válido'
+      })
+    }else{
+      asunto = asunto.trim();
+    }
+
     if(asunto && asunto.length > 200){
-      return res.status(401).json({
+      return res.status(400).json({
         ok: false,
         mensaje: 'No puede superar los 200 carácteres'
       })
     }
 
     if(Number(id_receptor) === id_emisor){
-      return res.status(401).json({
+      return res.status(400).json({
         ok: false,
         mensaje: 'No puedes enviarte un mensaje a ti mismo'
       })
@@ -112,7 +122,7 @@ export async function enviarMensaje(req, res, next) {
     const receptor = await usuario.mostrarDatosPerfil(id_receptor);
 
     if(!receptor){
-      return res.status(401).json({
+      return res.status(404).json({
         ok: false,
         mensaje: 'No existe el usuario'
       })
@@ -122,18 +132,12 @@ export async function enviarMensaje(req, res, next) {
       const anuncio = await mensaje.comprobarInmueble(id_anuncio_inmueble);
 
       if(!anuncio){
-        return res.status(401).json({
+        return res.status(404).json({
         ok: false,
         mensaje: 'No existe el anuncio del inmueble'
       })
       }
-    }
-
-    if(asunto !== null){
-      asunto = asunto.trim();
-    }
-
-    if(!id_anuncio_inmueble){
+    }else{
       id_anuncio_inmueble = null;
     }
 
@@ -145,12 +149,11 @@ export async function enviarMensaje(req, res, next) {
       id_receptor
     );
 
-    return res.status(401).json({
+    return res.status(201).json({
         ok: true,
         mensaje: 'Mensaje enviado',
         id_mensaje: nuevoMensaje.insertId
     })
-
 
 
   } catch (error) {
