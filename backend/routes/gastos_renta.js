@@ -10,7 +10,7 @@ router.get('/reparto', verificarToken, consultarReparto);
 
 router.post('/', verificarToken, crearGasto);
 
-router.put('/:id_gasto_compartido', verificarToken, modificarGasto);
+router.put('/', verificarToken, modificarGasto);
 
 router.put('/pagar-cuota', verificarToken, pagarCuotaUsuario);
 
