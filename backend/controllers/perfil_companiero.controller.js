@@ -78,7 +78,7 @@ export async function crearPerfil(req, res, next) {
     for (let i = 0; i < campos.length; i++) {
       const campo = campos[i];
 
-      if (body[campo] !== null && typeof body[campo] !== 'string') {
+      if (body[campo] != null && typeof body[campo] !== 'string') {
         return res.status(400).json({
           ok: false,
           mensaje: `El campo ${campo} debe ser texto(string)`
@@ -120,7 +120,7 @@ export async function crearPerfil(req, res, next) {
     }
 
     let presupuesto_max = null;
-    if (body.presupuesto_max !== null && body.presupuesto_max !== '') {
+    if (body.presupuesto_max != null && body.presupuesto_max !== '') {
       presupuesto_max = Number(body.presupuesto_max);
 
       //que no sea infinito
@@ -161,18 +161,19 @@ export async function crearPerfil(req, res, next) {
 
       if (campos_no_obligatorios.includes(campo) && !valor) {
         opciones[campo] = null
-      } else {
+
+      } else if (!valores_enum[campo].includes(valor)) {
         //opciones del enum que no valen
-        if (!valores_enum[campo].includes(valor)) {
-          return res.status(400).json({
-            ok: false,
-            mensaje: `Valor no válido en ${campo}`
-          })
-        }
+        return res.status(400).json({
+          ok: false,
+          mensaje: `Valor no válido en ${campo}`
+        })
+
+      } else {
+        //se guardan todas las respuestas del form en el object
+        opciones[campo] = valor;
       }
 
-      //se guardan todas las respuestas del form en el object
-      opciones[campo] = valor;
     }
 
     //... - copia elementos de un object entero a otro object
@@ -187,10 +188,10 @@ export async function crearPerfil(req, res, next) {
       datosForm.tipo_red_social, datosForm.usuario_red_social, datosForm.edad, datosForm.presupuesto_max,
       datosForm.genero);
 
-    return res.status(200).json({
+    return res.status(201).json({
       ok: true,
       mensaje: 'Perfil compañero creado con éxito',
-      id_perfil: resultado.inse
+      id_perfil: resultado.insertId
     });
 
   } catch (error) {
@@ -250,7 +251,7 @@ export async function modificarPerfil(req, res, next) {
     for (let i = 0; i < campos.length; i++) {
       const campo = campos[i];
 
-      if (body[campo] !== null && typeof body[campo] !== 'string') {
+      if (body[campo] != null && typeof body[campo] !== 'string') {
         return res.status(400).json({
           ok: false,
           mensaje: `El campo ${campo} debe ser texto(string)`
@@ -292,7 +293,7 @@ export async function modificarPerfil(req, res, next) {
     }
 
     let presupuesto_max = null;
-    if (body.presupuesto_max !== null && body.presupuesto_max !== '') {
+    if (body.presupuesto_max != null && body.presupuesto_max !== '') {
       presupuesto_max = Number(body.presupuesto_max);
 
       //que no sea infinito
@@ -333,18 +334,18 @@ export async function modificarPerfil(req, res, next) {
 
       if (campos_no_obligatorios.includes(campo) && !valor) {
         opciones[campo] = null
-      } else {
+      } else if (!valores_enum[campo].includes(valor)) {
         //opciones del enum que no valen
-        if (!valores_enum[campo].includes(valor)) {
-          return res.status(400).json({
-            ok: false,
-            mensaje: `Valor no válido en ${campo}`
-          })
-        }
+        return res.status(400).json({
+          ok: false,
+          mensaje: `Valor no válido en ${campo}`
+        })
+
+      } else {
+        //se guardan todas las respuestas del form en el object
+        opciones[campo] = valor;
       }
 
-      //se guardan todas las respuestas del form en el object
-      opciones[campo] = valor;
     }
 
     //... - copia elementos de un object entero a otro object
@@ -405,7 +406,7 @@ export async function buscarCompaneros(req, res, next) {
     const body = req.body;
     const filtro = {};
 
-    if (body.localidad.trim() !== '' && typeof body.localidad !== 'string') {
+    if (body.localidad.trim() !== '' && typeof body.localidad === 'string') {
       filtro.localidad = body.localidad.trim();
     } else {
       filtro.localidad = null;
@@ -492,7 +493,7 @@ export async function buscarCompaneros(req, res, next) {
       });
     }
 
-    //nº max compa
+    //nº max compañeros
     filtro.limit = body.limit ? Number(body.limit) : 20;
 
     if (!Number.isInteger(filtro.limit) || filtro.limit <= 0 || filtro.limit > 30) {
@@ -516,10 +517,6 @@ export async function buscarCompaneros(req, res, next) {
   }
 
 }
-
-
-
-
 
 
 export default {
