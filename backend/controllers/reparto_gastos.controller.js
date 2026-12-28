@@ -13,15 +13,15 @@ export async function crearGasto(req, res, next) {
 
     const { id_inmueble, concepto, importe_total, fecha_emision, importeIndividual } = req.body;
 
-    //Date.parse : sea fecha válida Año-Mes-Dia
-    if (!id_inmueble || typeof concepto !== 'string' || !concepto.trim() || !concepto.trim()) {
+    //Date.parse : convierte texto a nº
+    if (!id_inmueble || typeof concepto !== 'string' || !concepto.trim() || concepto.trim().length > 500 || !fecha_emision || isNaN(Date.parse(fecha_emision))) {
       return res.status(400).json({
         ok: false,
         mensaje: 'Todos los campos deben estar rellenos'
       })
     }
 
-    if (!Number.isFinite(Number(importe_total) || Number(importe_total) <= 0)) {
+    if (!Number.isFinite(Number(importe_total)) || Number(importe_total) <= 0) {
       return res.status(400).json({
         ok: false,
         mensaje: 'El importe debe ser mayor a 0'

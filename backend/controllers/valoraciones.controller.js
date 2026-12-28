@@ -1,11 +1,11 @@
 // backend/controllers/valoraciones.controller.js
 import valoracion from '../bbdd/queries/usuario_logueado/valoracion_logueado.js';
 
-const MAX_COMENTARIO = 500;
 
-export async function crearValoracion(req, res) {
+export async function crearValoracion(req, res, next) {
   try {
-    const id_autor = req.usuario.id; // usuario autenticado (ajusta al nombre de tu middleware)
+    const id_autor = req.usuario.id_usuario; // usuario autenticado (ajusta al nombre de tu middleware)
+
     const { id_evaluado, puntuacion, comentario } = req.body;
 
     // id_autor e id_evaluado obligatorios
@@ -33,10 +33,10 @@ export async function crearValoracion(req, res) {
     }
 
     // longitud máxima del comentario
-    if (comentario && comentario.length > MAX_COMENTARIO) {
+    if (comentario && (typeof comentario !== 'string' || comentario.length > 500)) {
       return res.status(400).json({ 
         ok: false,
-        mensaje: `El comentario no puede superar ${MAX_COMENTARIO} caracteres` 
+        mensaje: `El comentario no puede superar 500 caracteres` 
       });
     }
 
@@ -45,7 +45,8 @@ export async function crearValoracion(req, res) {
     if (convivieron === 0) {
       return res.status(403).json({ 
         ok: false,
-        mensaje: 'Solo puedes valorar a quien haya compartido piso contigo' });
+        mensaje: 'Solo puedes valorar a quien haya compartido piso contigo' 
+      });
     }
 
     // sin valoración duplicada
@@ -76,7 +77,7 @@ export async function crearValoracion(req, res) {
 }
 
 // GET /api/valoraciones?id_evaluado=3  o  ?id_autor=3
-export async function consultarValoraciones(req, res) {
+export async function consultarValoraciones(req, res, next) {
   try {
     const { id_evaluado, id_autor } = req.query;
 
@@ -91,12 +92,18 @@ export async function consultarValoraciones(req, res) {
     // valoraciones recibidas
     if (id_evaluado) {
       const datos = await valoracion.consultarPorEvaluado(id_evaluado);
-      return res.status(200).json(datos);
+      return res.status(200).json({
+        ok: true,
+        valoraciones: datos
+       });
     }
 
     // valoraciones hechas
     const datos = await valoracion.consultarPorAutor(id_autor);
-    return res.status(200).json(datos);
+    return res.status(200).json({
+      ok: true,
+      valoraciones: datos
+    });
     
   } catch (error) {
     return next(error);
@@ -104,10 +111,10 @@ export async function consultarValoraciones(req, res) {
 }
 
 // DELETE /api/valoraciones/:id_valoracion
-export async function eliminarValoracion(req, res) {
+export async function eliminarValoracion(req, res, next) {
   try {
     const { id_valoracion } = req.params;
-    const id_autor = req.usuario.id;
+    const id_autor = req.usuario.id_usuario;
 
     // id_valoracion obligatorio
     if (!id_valoracion) {
