@@ -14,7 +14,7 @@ router.post('/', verificaToken, crearIncidencia);
 // PUT /api/incidencias/:id
 router.put('/:id', verificaToken, actualizarIncidencia);
 
-// DELETE /api/incidencias/:id?origen=valoracion
+// DELETE /api/incidencias/:id
 router.delete('/:id', verificaToken, eliminarIncidencia);
 
 export default router;
