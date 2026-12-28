@@ -12,8 +12,11 @@ export async function inicio_sesion(req, res, next) {
 
     //Comprobar campos obligatorios
 
-    if (!email || !password) {
-      return res.status(400).json({ mensaje: 'Todos los campos obligatorios deben estar rellenos' });
+    if (typeof email !== 'string' || typeof password !== 'string' || email.trim() === '' || password === '') {
+      return res.status(400).json({ 
+        ok: false,
+        mensaje: 'Todos los campos obligatorios deben estar rellenos' 
+      });
     }
 
 
@@ -22,7 +25,10 @@ export async function inicio_sesion(req, res, next) {
 
     //Verificamos que existe el email
     if (!existeEmail) {
-      return res.status(400).json({ mensaje: 'El correo no fue encontrado' });
+      return res.status(400).json({ 
+        ok: false,
+        mensaje: 'El correo no fue encontrado' 
+      });
     }
 
     //Verificamos la password
@@ -30,7 +36,10 @@ export async function inicio_sesion(req, res, next) {
     const validarPassword = await bcrypt.compare(password, passwordUsuario.password);
 
     if (!validarPassword) {
-      return res.status(400).json({ mensaje: 'Contraseña incorrecta' });
+      return res.status(400).json({ 
+        ok: false,
+        mensaje: 'Contraseña incorrecta' 
+      });
     }
 
     //Generar token
