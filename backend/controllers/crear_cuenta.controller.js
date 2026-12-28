@@ -10,10 +10,26 @@ export async function crear_cuenta(req, res, next) {
     } = req.body;
 
     //Comprobar campos obligatorios comunes 
-    if (!nombre || !apellido1 || !apellido2 || !email || !password || !confirmar_password || !tipo_usuario) {
+    if (!nombre || !apellido1 || !email || !password || !confirmar_password || !tipo_usuario) {
       return res.status(400).json({
         ok: false,
         mensaje: 'Todos los campos obligatorios deben estar rellenos'
+      });
+    }
+
+    if (apellido2 != null && typeof apellido2 !== 'string') {
+      return res.status(400).json({
+        ok: false,
+        mensaje: 'El segundo apellido no es válido'
+      });
+
+    }
+    const apellido2Limpio = apellido2 ? apellido2.trim() : null;
+
+    if (typeof nombre !== 'string' || typeof apellido1 !== 'string'  || typeof email !== 'string' || typeof password !== 'string') {
+      return res.status(400).json({
+        ok: false,
+        mensaje: 'Hay campos que no son válidos'
       });
     }
 
@@ -22,7 +38,7 @@ export async function crear_cuenta(req, res, next) {
     if (!tiposPermitidos.includes(tipo_usuario)) {
       return res.status(400).json({
         ok: false,
-        mensaje: 'El tipo de usuario no es válido' 
+        mensaje: 'El tipo de usuario no es válido'
       });
     }
 
@@ -30,26 +46,26 @@ export async function crear_cuenta(req, res, next) {
     const emailNormalizado = email.trim().toLowerCase();
 
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailNormalizado)) {
-      return res.status(400).json({ 
+      return res.status(400).json({
         ok: false,
-        mensaje: 'El email debe tener un formato válido' 
+        mensaje: 'El email debe tener un formato válido'
       })
     }
 
 
     // Validar longitud de contraseña (mínimo 8 caracteres) 
     if (password.length < 8) {
-      return res.status(400).json({ 
+      return res.status(400).json({
         ok: false,
-        mensaje: 'La contraseña debe tener al menos 8 caracteres' 
+        mensaje: 'La contraseña debe tener al menos 8 caracteres'
       });
     }
 
     //Validar que confirmar_password coincida
     if (password !== confirmar_password) {
-      return res.status(400).json({ 
+      return res.status(400).json({
         ok: false,
-        mensaje: 'Las contraseñas no coinciden' 
+        mensaje: 'Las contraseñas no coinciden'
       });
     }
 
@@ -58,8 +74,8 @@ export async function crear_cuenta(req, res, next) {
 
     if (existeEmail) {
       return res.status(409).json({
-        ok: false, 
-        mensaje: 'El correo ya está en uso' 
+        ok: false,
+        mensaje: 'El correo ya está en uso'
       });
     }
 
@@ -70,7 +86,7 @@ export async function crear_cuenta(req, res, next) {
     const resultadoCrearCuenta = await usuario.insertarDatosUsuario(
       nombre.trim(),
       apellido1.trim(),
-      apellido2.trim(),
+      apellido2Limpio,
       emailNormalizado,
       hashedPassword,
       tipo_usuario
@@ -83,7 +99,7 @@ export async function crear_cuenta(req, res, next) {
         id_usuario: resultadoCrearCuenta.insertId,
         nombre,
         apellido1,
-        apellido2,
+        apellido2: apellido2Limpio,
         email: emailNormalizado,
         tipo_usuario
       }

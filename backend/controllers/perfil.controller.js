@@ -178,7 +178,7 @@ export async function cambiar_password(req, res, next) {
       })
     }
 
-    if (passwordNew.length < 9) {
+    if (passwordNew.length < 8) {
       return res.status(400).json({
         ok: false,
         mensaje: 'La contraseña debe tener al menos 9 carácteres'
