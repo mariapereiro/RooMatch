@@ -14,17 +14,17 @@ export async function crearGasto(req, res, next) {
     const { id_inmueble, concepto, importe_total, fecha_emision, importeIndividual } = req.body;
 
     //Date.parse : sea fecha válida Año-Mes-Dia
-    if (!id_inmueble || !concepto || !concepto.trim() || !fecha_emision || isNaN(Date.parse(fecha_emision)) || !importe_total) {
+    if (!id_inmueble || typeof concepto !== 'string' || !concepto.trim() || !concepto.trim()) {
       return res.status(400).json({
         ok: false,
         mensaje: 'Todos los campos deben estar rellenos'
       })
     }
 
-    if (importe_total <= 0) {
+    if (!Number.isFinite(Number(importe_total) || Number(importe_total) <= 0)) {
       return res.status(400).json({
         ok: false,
-        mensaje: 'El importe debe ser mayor que 0'
+        mensaje: 'El importe debe ser mayor a 0'
       })
     }
 
@@ -36,6 +36,7 @@ export async function crearGasto(req, res, next) {
       })
     }
 
+
     if (importeIndividual.length === 0) {
       return res.status(400).json({
         ok: false,
@@ -43,17 +44,27 @@ export async function crearGasto(req, res, next) {
       })
     }
 
+    //mira repetidos y suma importes indivi
+    const usuarios = [];
+    let suma = 0;
+
     //varios usuarios
     for (let i = 0; i < importeIndividual.length; i++) {
+      const cuota = importeIndividual[i];
 
       //comprueba cada user
-      if (!importeIndividual[i].id_usuario || !importeIndividual[i].importe || importeIndividual[i].importe <= 0) {
+      if (!cuota || !cuota.id_usuario || !Number.isFinite(Number(cuota.importe)) || Number(cuota.importe) <= 0 || Number(cuota.importe) <= 0 || usuarios.includes(Number(cuota.id_usuario))) {
+
         return res.status(400).json({
           ok: false,
           mensaje: 'Los datos no son válidos'
         })
       }
-      const contrato = await gastos.comprobarContratoActivo(id_inmueble, importeIndividual[i].id_usuario);
+
+      usuarios.push(Number(cuota.id_usuario));
+      suma += Number(cuota.importe);
+
+      const contrato = await gastos.comprobarContratoActivo(id_inmueble, cuota.id_usuario);
 
       if (!contrato) {
         return res.status(400).json({
@@ -61,6 +72,14 @@ export async function crearGasto(req, res, next) {
           mensaje: 'Hay usuarios en el reparto sin contrato activo en este inmueble'
         })
       }
+    }
+
+    //toFixed: deja dos decimales
+    if (suma.toFixed(2) !== Number(importe_total).toFixed(2)) {
+      return res.status(400).json({
+        ok: false,
+        mensaje: 'Las cuotas no suman el importe total'
+      })
     }
 
     const gasto = await gastos.insertarGastoCompartido(id_inmueble, concepto.trim(), importe_total, fecha_emision);
@@ -108,14 +127,14 @@ export async function modificarGasto(req, res, next) {
     }
 
     //Date.parse : sea fecha válida Año-Mes-Dia
-    if (!concepto || !concepto.trim() || !fecha_emision || isNaN(Date.parse(fecha_emision)) || !importe_total) {
+    if (typeof concepto !== 'string' || !concepto.trim() || concepto.trim().length > 500 || !fecha_emision || isNaN(Date.parse(fecha_emision))) {
       return res.status(400).json({
         ok: false,
         mensaje: 'Todos los campos deben estar rellenos'
       })
     }
 
-    if (importe_total <= 0) {
+    if (!Number.isFinite(Number(importe_total)) || Number(importe_total) <= 0) {
       return res.status(400).json({
         ok: false,
         mensaje: 'El importe debe ser mayor que 0'
@@ -266,7 +285,7 @@ export async function consultarReparto(req, res, next) {
   }
 }
 
-export async function pagarCuotaUsuario(req, res) {
+export async function pagarCuotaUsuario(req, res, next) {
 
   try {
     const id_usuario = req.usuario.id_usuario;
