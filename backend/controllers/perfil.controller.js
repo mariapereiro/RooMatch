@@ -63,10 +63,17 @@ export async function modificar_perfil(req, res, next) {
     const { foto_perfil, nombre, apellido1, apellido2, email, tipo_usuario } = req.body;
 
     //Comprobar campos
-    if (!nombre.trim() || !apellido1.trim() || !apellido2.trim() || !email.trim()) {
+    if (typeof nombre !== 'string' || !nombre.trim() || typeof apellido1 !== 'string' || !apellido1.trim() || typeof email !== 'string' || !email.trim()) {
       return res.status(400).json({
         ok: false,
         mensaje: 'Todos los campos deben estar rellenos'
+      })
+    }
+
+    if (apellido2 != null && typeof apellido2 !== 'string') {
+      return res.status(400).json({
+        ok: false,
+        mensaje: 'El segundo apellido no es válido'
       })
     }
 
@@ -76,7 +83,7 @@ export async function modificar_perfil(req, res, next) {
     if (!emailNormalizado.includes('@') || !emailNormalizado.includes('.')) {
       return res.status(400).json({
         ok: false,
-        mensaje: 'El email necesita tener un formato válido' 
+        mensaje: 'El email necesita tener un formato válido'
       })
     }
 
@@ -93,8 +100,8 @@ export async function modificar_perfil(req, res, next) {
     const tipoUsuario = usuarioActual.tipo_usuario === 'administrador' ? 'administrador' : tipo_usuario || usuarioActual.tipo_usuario;
 
     //Para no ser admin
-    if(tipoUsuario !== usuarioActual.tipo_usuario){
-      if(tipoUsuario !== 'comprador' && tipoUsuario !== 'vendedor'){
+    if (tipoUsuario !== usuarioActual.tipo_usuario) {
+      if (tipoUsuario !== 'comprador' && tipoUsuario !== 'vendedor') {
         return res.status(400).json({
           ok: false,
           mensaje: 'Tipo de usuario no válido'
@@ -104,23 +111,24 @@ export async function modificar_perfil(req, res, next) {
 
 
     //Comprobar email que no se haya usado
-    const existeEmail = await usuario.comprobarEmail(emailNormalizado);
-    
-    if (existeEmail) {
-      return res.status(400).json({ 
-        ok: false,
-        mensaje: 'El correo ya está en uso' 
-      });
+    if (emailNormalizado !== usuarioActual.email.toLowerCase()) {
+      const existeEmail = await usuario.comprobarEmail(emailNormalizado);
+
+      if (existeEmail) {
+        return res.status(400).json({
+          ok: false,
+          mensaje: 'El correo ya está en uso'
+        });
+      }
     }
 
-    // Hashear contraseña con bcrypt 
     const nombreSinEspacio = nombre.trim();
     const apellido1SinEspacio = apellido1.trim();
     const apellido2SinEspacio = apellido2 ? apellido2.trim() : null;
     const fotoPerfil = foto_perfil ? foto_perfil : usuarioActual.foto_perfil;
 
     const modificarDatos = await usuario.modificarDatosPerfil(id_usuario, fotoPerfil, nombreSinEspacio, apellido1SinEspacio, apellido2SinEspacio, emailNormalizado, tipoUsuario);
-    
+
     //Comprueba que no hay ninguna fila con ese id_usuario para actualizar
     if (modificarDatos.affectedRows === 0) {
       return res.status(404).json({
@@ -128,7 +136,7 @@ export async function modificar_perfil(req, res, next) {
         mensaje: 'El usuario no existe'
       })
     }
-    
+
     return res.status(200).json({
       ok: true,
       mensaje: 'Perfil actualizado con éxito',
@@ -154,30 +162,30 @@ export async function cambiar_password(req, res, next) {
   try {
     const id_usuario = req.usuario.id_usuario;
 
-    if(!id_usuario){
+    if (!id_usuario) {
       return res.status(401).json({
         ok: false,
         mensaje: 'El usuario no está autorizado'
       })
     }
 
-    const { password, passwordNew, confirmar_password} = req.body;
+    const { password, passwordNew, confirmar_password } = req.body;
 
-    if(!password || !passwordNew || !confirmar_password){
+    if (!password || !passwordNew || !confirmar_password) {
       return res.status(400).json({
         ok: false,
         mensaje: 'Todos los campos deben estar rellenos'
       })
     }
 
-    if(passwordNew.length < 9){
+    if (passwordNew.length < 9) {
       return res.status(400).json({
         ok: false,
         mensaje: 'La contraseña debe tener al menos 9 carácteres'
       })
     }
 
-    if(passwordNew !== confirmar_password){
+    if (passwordNew !== confirmar_password) {
       return res.status(400).json({
         ok: false,
         mensaje: 'La contraseña no coincide'
@@ -196,14 +204,14 @@ export async function cambiar_password(req, res, next) {
     //comprueba pss actual
     const passwordBuena = await bcrypt.compare(password, usuarioActual.password);
 
-    if(!passwordBuena){
+    if (!passwordBuena) {
       return res.status(400).json({
         ok: false,
         mensaje: 'La contraseña no es correcta'
       })
     }
 
-    if(password === passwordNew){
+    if (password === passwordNew) {
       return res.status(400).json({
         ok: false,
         mensaje: 'Has puesto la misma contraseña que tenías antes'
@@ -229,7 +237,7 @@ export async function eliminar_perfil(req, res, next) {
     //Eliminar perfil
     const id_usuario = req.usuario.id_usuario;
 
-    if(!id_usuario) {
+    if (!id_usuario) {
       return res.status(401).json({
         ok: false,
         mensaje: 'El usuario no está autorizado'
@@ -239,7 +247,7 @@ export async function eliminar_perfil(req, res, next) {
     //Comprobar contratos que esten activos
     const contratosActivos = await usuario.contarContratosActivos(id_usuario);
 
-    if(contratosActivos > 0){
+    if (contratosActivos > 0) {
       return res.status(409).json({
         ok: false,
         mensaje: 'No puedes eliminar la cuenta ya que tienes contratos activos asociados'
@@ -249,7 +257,7 @@ export async function eliminar_perfil(req, res, next) {
     //Comprobar gastos que esten pendientes
     const gastosPendientes = await usuario.contarGastosPendientes(id_usuario);
 
-    if(gastosPendientes > 0){
+    if (gastosPendientes > 0) {
       return res.status(409).json({
         ok: false,
         mensaje: 'No puedes eliminar la cuenta con gastos pendientes asociados'
@@ -259,15 +267,15 @@ export async function eliminar_perfil(req, res, next) {
 
     const eliminarUsuario = await usuario.borrarPerfilUsuario(id_usuario);
 
-    if(eliminarUsuario.affectedRows === 0){
+    if (eliminarUsuario.affectedRows === 0) {
       return res.status(404).json({
-        ok: false, 
+        ok: false,
         mensaje: 'El usuario no existe'
       })
     }
 
     return res.status(200).json({
-      ok: true, 
+      ok: true,
       mensaje: 'Perfil eliminado correctamente'
     })
 
