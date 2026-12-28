@@ -36,7 +36,7 @@ export async function crearTarea(req, res, next) {
     const usuarioCreaTarea = await tareaHogar.comprobarPertenencia(id_inmueble, id_usuario);
 
     if (!usuarioCreaTarea) {
-      return res.status(400).json({
+      return res.status(403).json({
         ok: false,
         mensaje: 'El usuario que crea la tarea no pertenece a este inmueble'
       })
@@ -48,7 +48,7 @@ export async function crearTarea(req, res, next) {
       if (!usuarioTieneContrato) {
         return res.status(400).json({
           ok: false,
-          mensaje: 'El usuario que crea la tarea no pertenece a este inmueble'
+          mensaje: 'El usuario asignado no pertenece a este inmueble'
         })
       }
     }
@@ -147,7 +147,7 @@ export async function consultarTareas(req, res, next) {
     const usuarioCreaTarea = await tareaHogar.comprobarPertenencia(id_inmueble, id_usuario);
 
     if (!usuarioCreaTarea) {
-      return res.status(400).json({
+      return res.status(403).json({
         ok: false,
         mensaje: 'No perteneces a este inmueble'
       })
