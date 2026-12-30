@@ -73,3 +73,50 @@ export async function consultarMeGustas(req, res, next) {
     return next(error);
   }
 }
+
+
+export async function eliminarMeGusta(req, res, next) {
+  try {
+    const id_usuario = req.usuario.id_usuario;
+
+    if(!id_usuario){
+      return res.status(401).json({
+        ok: false, 
+        mensaje: 'El usuario no está autorizado'
+      })
+    }
+
+    //params son los valores que están en :/id_inmueble de las rutas
+    const id_inmueble = Number(req.params.id_inmueble);
+
+    if(!Number.isInteger(id_inmueble) || id_inmueble <= 0){
+      return res.status(400).json({
+        ok: false,
+        mensaje: 'El id del inmueble no es válido'
+      })
+    }
+
+    const resultado = await meGusta.eliminarMeGusta(id_usuario, id_inmueble);
+
+    if(resultado.affectedRows === 0){
+      return res.status(404).json({
+        ok: false,
+        mensaje: 'No le habías dado me gusta al inmueble'
+      })
+    }
+
+    return res.status(200).json({
+      ok: true,
+      mensaje: 'Me gusta eliminado correctamente'
+    })
+    
+  } catch (error) {
+    return next(error);
+  }
+}
+
+export default {
+  crearMeGusta,
+  consultarMeGustas,
+  eliminarMeGusta
+}
