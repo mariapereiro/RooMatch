@@ -1,0 +1,52 @@
+import meGusta from '../bbdd/queries/usuario_logueado/me_gusta_logueado.js';
+
+export async function crearMeGusta(req, res, next) {
+  try {
+    const id_usuario = req.usuario.id_usuario;
+
+    if(!id_usuario) {
+      return res.status(401).json({
+        ok: false,
+        mensaje: 'El usuario no está autorizado'
+      })
+    }
+
+    const id_inmueble = Number(req.body.id_inmueble);
+    
+    if(!Number.isInteger(id_inmueble) || id_inmueble <= 0){
+      return res.status(400).json({
+        ok: false,
+        mensaje: 'El id del inmueble no es válido'
+      })
+    }
+
+    const inmueble = await meGusta.comprobarInmueble(id_inmueble);
+
+    if(!inmueble){
+      return res.status(404).json({
+        ok: false,
+        mensaje: 'El inmueble no existe'
+      })
+    }
+
+    const existe = await meGusta.comprobarMeGusta(id_usuario, id_inmueble);
+
+    if(existe) {
+      return res.status(409).json({
+        ok: false,
+        mensaje: 'Ya le diste me gusta a este inmueble'
+      })
+    }
+
+    const resultado = await meGusta.crearMeGusta(id_usuario, id_inmueble);
+
+    return res.status(201).json({
+      ok: true,
+      mensaje: 'Me gusta añadido correctamente',
+      id_megusta: resultado.insertId
+    })
+
+  } catch (error) {
+    return next(error);
+  }
+}

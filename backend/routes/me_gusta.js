@@ -1,24 +1,16 @@
 import express from 'express';
 
+import verificarToken from '../midleware/verificaToken';
+
+import {consultarMeGusta, crearMeGusta, eliminarMeGusta} from '../controllers/me_gusta.controller'
+
 const router = express.Router();
 
-router.get('/megusta',(req,res)=>{
-    return res.json({
-        mensaje: "Listar inmuebles guardados en Me gustas del usuario"
-    })
-})
+router.get('/', verificarToken, consultarMeGusta)
 
-router.post('/megusta',(req,res)=>{
-    return res.json({
-        mensaje: "Añadir un inmueble a la lista de favoritos"
-    })
-})
+router.post('/', verificarToken, crearMeGusta)
 
-router.delete('/megusta/:idInmueble',(req,res)=>{
-    return res.json({
-        mensaje: "Eliminar un inmueble especifico de los favoritos del usuario"
-    })
-})
+router.delete('/:idInmueble', verificarToken, eliminarMeGusta)
 
 
 

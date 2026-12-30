@@ -59,7 +59,7 @@ import perfil from './routes/perfil.js';
 app.use("/api/perfil", perfil);
 
 import me_gusta from './routes/me_gusta.js';
-app.use("/api/perfil", me_gusta);
+app.use("/api/perfil/megusta", me_gusta);
 
 import formulario from './routes/formulario.js';
 app.use("/api/perfil", formulario);
