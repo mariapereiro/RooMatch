@@ -50,3 +50,26 @@ export async function crearMeGusta(req, res, next) {
     return next(error);
   }
 }
+
+export async function consultarMeGustas(req, res, next) {
+  try {
+    const id_usuario = req.usuario.id_usuario;
+
+    if(!id_usuario){
+      return res.status(401).json({
+        ok: false,
+        mensaje: 'El usuario no está autorizado'
+      })
+    }
+
+    const megustas = await meGusta.consultarMeGusta(id_usuario);
+
+    return res.status(200).json({
+      ok: true,
+      megustas
+    })
+
+  } catch (error) {
+    return next(error);
+  }
+}

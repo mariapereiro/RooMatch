@@ -2,11 +2,11 @@ import express from 'express';
 
 import verificarToken from '../midleware/verificaToken';
 
-import {consultarMeGusta, crearMeGusta, eliminarMeGusta} from '../controllers/me_gusta.controller'
+import {consultarMeGustas, crearMeGusta, eliminarMeGusta} from '../controllers/me_gusta.controller'
 
 const router = express.Router();
 
-router.get('/', verificarToken, consultarMeGusta)
+router.get('/', verificarToken, consultarMeGustas)
 
 router.post('/', verificarToken, crearMeGusta)
 
