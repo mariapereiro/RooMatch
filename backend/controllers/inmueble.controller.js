@@ -389,10 +389,38 @@ export async function eliminarInmueble(req, res, next) {
   }
 }
 
+
+export async function buscarInmueble(req, res, next) {
+  try {
+    
+    //rutas /buscar/:tipoInmueble/:provincia/:zona
+    const { tipoInmueble, provincia, zona } = req.params;
+
+    const tipos = ['piso','casa', 'residencia'];
+
+    if(!tipos.includes(tipoInmueble)){
+      return res.status(400).json({
+        ok: false,
+        mensaje: 'El tipo de inmueble no es válido'
+      })
+    }
+
+    const inmuebles = await inmueble.buscarInmueble(tipoInmueble, provincia, zona);
+
+    return res.status(200).json({
+      ok: true,
+      inmuebles
+    })
+  } catch (error) {
+    return next(error);
+  }
+}
+
 export default {
   crearInmueble,
   consultarMisInmuebles,
   consultarDetalles,
   modificarInmueble,
-  eliminarInmueble
+  eliminarInmueble,
+  buscarInmueble
 }
