@@ -70,7 +70,7 @@ export async function crearInmueble(req, res, next) {
       } else {
         datos[campo] = Number(valor);
 
-        if (!Number.isFinite(datos[campo] || datos[campo] < 0 || datos[campo] > 99999999)) {
+        if (!Number.isFinite(datos[campo]) || datos[campo] < 0 || datos[campo] > 99999999) {
           return res.status(400).json({
             ok: false,
             mensaje: `El campo ${campo} no es válido`
@@ -277,7 +277,7 @@ export async function modificarInmueble(req, res, next) {
       } else {
         datos[campo] = Number(valor);
 
-        if (!Number.isFinite(datos[campo] || datos[campo] < 0 || datos[campo] > 99999999)) {
+        if (!Number.isFinite(datos[campo]) || datos[campo] < 0 || datos[campo] > 99999999) {
           return res.status(400).json({
             ok: false,
             mensaje: `El campo ${campo} no es válido`
