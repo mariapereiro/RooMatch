@@ -328,19 +328,71 @@ export async function modificarInmueble(req, res, next) {
 
     const resultado = await inmueble.modificarInmueble(id_inmueble, id_usuario, datos);
 
-    if(resultado.affectedRows === 0){
+    if (resultado.affectedRows === 0) {
       return res.status(404).json({
         ok: false,
-        mensaje: 'No se encuentra el inmueble'
+        mensaje: 'No se encuentra el inmueble, ya que no éxiste'
       })
     }
 
     return res.status(200).json({
-      ok: true, 
+      ok: true,
       mensaje: 'Inmueble actualizado con éxito'
     })
 
   } catch (error) {
     return next(error)
   }
+}
+
+
+export async function eliminarInmueble(req, res, next) {
+
+  try {
+    const id_usuario = req.usuario.id_usuario;
+
+    //ruta /:id_inmueble
+    const id_inmueble = Number(req.params.id_inmueble);
+
+    if (!Number.isInteger(id_inmueble) || id_inmueble <= 0) {
+      return res.status(400).json({
+        ok: false,
+        mensaje: 'El id del inmueble no es válido'
+      })
+    }
+
+    const detalle = await inmueble.obtenerInmueble(id_inmueble);
+
+    if(!detalle || detalle.id_usuario !== id_usuario){
+      return res.status(404).json({
+        ok: false,
+        mensaje: 'No se encuentra el inmueble, ya que no éxiste'
+      })
+    }
+
+    if(detalle.situacion !== 'disponible'){
+      return res.status(409).json({
+        ok: false,
+        mensaje: 'No se puede eliminar el inmueble, ya que está reservado o alquilado'
+      })
+    }
+
+    await inmueble.eliminarInmueble(id_inmueble, id_usuario);
+
+    return res.status(200).json({
+      ok: true,
+      mensaje: 'El inmueble fue eliminado con éxito'
+    })
+
+  } catch (error) {
+    return next(error)
+  }
+}
+
+export default {
+  crearInmueble,
+  consultarMisInmuebles,
+  consultarDetalles,
+  modificarInmueble,
+  eliminarInmueble
 }
