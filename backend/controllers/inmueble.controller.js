@@ -139,3 +139,18 @@ export async function crearInmueble(req, res, next) {
     return next(error);
   }
 }
+
+
+export async function consultarMisInmuebles(req, res, next) {
+  try {
+    const inmuebles = await inmueble.mostrarMisInmuebles(req.usuario.id_usuario);
+
+    return res.status(200).json({
+      ok: true, 
+      inmuebles
+    })
+    
+  } catch (error) {
+    return next(error);
+  }
+}
