@@ -140,7 +140,7 @@ export async function crearInmueble(req, res, next) {
   }
 }
 
-
+// vendedor
 export async function consultarMisInmuebles(req, res, next) {
   try {
     const inmuebles = await inmueble.mostrarMisInmuebles(req.usuario.id_usuario);
@@ -149,6 +149,66 @@ export async function consultarMisInmuebles(req, res, next) {
       ok: true, 
       inmuebles
     })
+
+  } catch (error) {
+    return next(error);
+  }
+}
+
+
+// comprador y vendedor(propietario)
+export async function consultarDetalles(req, res, next) {
+  try {
+
+    const id_usuario = req.usuario.id_usuario;
+
+    //ruta /:id_inmueble
+    const id_inmueble = Number(req.params.id_inmueble);
+
+    if(!Number.isInteger(id_inmueble) || id_inmueble <= 0){
+      return res.status(400).json({
+        ok: false,
+        mensaje: 'El id del inmueble no es válido'
+      })
+    }
+
+    const detalle = await inmueble.obtenerInmueble(id_inmueble);
+
+    if(!detalle){
+      return res.status(404).json({
+        ok: false,
+        mensaje: 'El inmueble no existe'
+      })
+    }
+
+    if(detalle.id_usuario !== id_usuario){
+      const datosUsuario = await usuario.mostrarDatosPerfil(id_usuario);
+
+      if(!datosUsuario || datosUsuario.tipo_usuario !== 'comprador'){
+        return res.status(403).json({
+          ok: false,
+          mensaje: 'No tienes permiso de ver este inmueble'
+        })
+      }
+
+      if(!detalle.activa){
+        return res.status(404).json({
+          ok: false,
+          mensaje: 'El inmueble no existe'
+        })
+      }
+    }
+
+    const fotos = await inmueble.mostrarFotos(id_inmueble);
+    const categorias = await inmueble.mostrarCategorias(id_inmueble);
+
+    const verInmueble = { ...detalle, fotos, categorias};
+
+    return res.status(200).json({
+      ok: true, 
+      inmueble: verInmueble
+    })
+
     
   } catch (error) {
     return next(error);
