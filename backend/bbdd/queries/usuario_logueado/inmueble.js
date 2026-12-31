@@ -99,6 +99,21 @@ async function eliminarInmueble(id_inmueble, id_usuario) {
 }
 
 
+/* Buscar Inmueble */
+async function buscarInmueble(tipoInmueble, provincia = null, zona = null) {
+  const sql = `SELECT i.*, l.provincia, l.zona FROM inmueble i
+              JOIN localizacion l ON i.id_localizacion = l.id_localizacion
+              WHERE i.tipoInmueble = ? AND i.activa = 1 AND i.situacion = 'disponible'
+              AND (? IS NULL OR l.provincia = ?)
+              AND (? IS NULL OR l.zona = ?);`;
+  
+  const [datos] = await conexion.query(sql,[tipoInmueble,
+      provincia, provincia,
+      zona, zona]);
+  
+  return datos;
+}
+
 export default {
   contarInmuebles,
   insertarInmueble,
@@ -107,5 +122,6 @@ export default {
   mostrarFotos,
   mostrarCategorias,
   modificarInmueble,
-  eliminarInmueble
+  eliminarInmueble,
+  buscarInmueble
 }
