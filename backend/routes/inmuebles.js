@@ -1,17 +1,17 @@
 import express from 'express';
 import verificarToken from '../midleware/verificaToken';
 
-import { crearInmueble, consultarMisInmuebles, modificarInmueble, eliminarInmueble, consultarDetalles } from '../controllers/inmueble.controller';
+import { crearInmueble, consultarMisInmuebles, modificarInmueble, eliminarInmueble, consultarDetalles, buscarInmueble } from '../controllers/inmueble.controller';
 
 const router = express.Router();
 
 
 //busqueda
-router.get('/buscar/:tipoInmueble' );
+router.get('/buscar/:tipoInmueble', buscarInmueble );
 
-router.get('/buscar/:tipoInmueble/:provincia' );
+router.get('/buscar/:tipoInmueble/:provincia', buscarInmueble );
 
-router.get('/buscar/:tipoInmueble/:provincia/:zona' )
+router.get('/buscar/:tipoInmueble/:provincia/:zona', buscarInmueble )
 
 //vendedor
 router.post('/', verificarToken, crearInmueble );
