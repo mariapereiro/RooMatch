@@ -1,24 +1,26 @@
 import express from 'express';
+import verificarToken from '../midleware/verificaToken';
 
 const router = express.Router();
 
+//busqueda
+router.get('/buscar/:tipoInmueble' );
 
-router.get('/:id_inmueble', (req, res) => {
-    return res.json({
-        mensaje: "Mostrar detalle completo de un inmueble y sus características"
-    })
-})
+router.get('/buscar/:tipoInmueble/:provincia' );
 
-router.put('/:id_inmueble', (req, res) => {
-    return res.json({
-        mensaje: "Modificar los datos y características de un inmueble existente"
-    })
-})
+router.get('/buscar/:tipoInmueble/:provincia/:zona' )
 
-router.delete('/:id_inmueble', (req, res) => {
-    return res.json({
-        mensaje: "Eliminar un inmueble de la base de datos" 
-    })
-})
+//vendedor
+router.post('/', verificarToken );
+
+router.get('/mis-inmuebles', verificarToken );
+
+router.put('/:id_inmueble', verificarToken );
+
+router.delete('/:id_inmueble', verificarToken );
+
+
+//detalles
+router.get('/:id_inmueble', verificarToken );
 
 export default router;

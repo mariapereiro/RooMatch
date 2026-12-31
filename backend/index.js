@@ -49,11 +49,6 @@ import multizona from './routes/multizona.js';
 app.use("/api/busqueda", multizona);
 
 
-//Busqueda inmueble por categoria
-import inmueble_categoria from './routes/inmueble_categoria.js';
-app.use("/api/busqueda", inmueble_categoria);
-
-
 //Perfil
 import perfil from './routes/perfil.js';
 app.use("/api/perfil", perfil);
@@ -87,7 +82,6 @@ app.use("/api/valoraciones", valoraciones);
 //Inmueble
 import inmuebles from './routes/inmuebles.js';
 app.use("/api/inmuebles", inmuebles);
-
 
 
 //Suscripción
