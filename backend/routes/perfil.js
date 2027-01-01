@@ -1,9 +1,6 @@
 import express from 'express';
 
-import { modificar_perfil } from '../controllers/perfil.controller.js';
-import { eliminar_perfil } from '../controllers/perfil.controller.js';
-import { consultar_perfil } from '../controllers/perfil.controller.js';
-import { cambiar_password } from '../controllers/perfil.controller.js';
+import { modificar_perfil, eliminar_perfil, consultar_perfil, cambiar_password } from '../controllers/perfil.controller.js';
 
 import verificarToken from '../midleware/verificaToken.js';
 
